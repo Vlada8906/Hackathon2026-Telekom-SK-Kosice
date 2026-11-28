@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. House — Konzultácia</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 720px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+      background: #f1f5f9;
+      color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      height: calc(100vh - 3rem);
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    h1 { font-size: 1.35rem; margin: 0; }
+    .demos {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
+    button {
+      background: #0f172a;
+      color: #fff;
+      border: none;
+      padding: 0.5rem 0.85rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    button:hover { background: #1e293b; }
+    button.ghost { background: #e2e8f0; color: #0f172a; }
+    button.ghost:hover { background: #cbd5e1; }
+    .chat-box {
+      flex: 1;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+    .msg {
+      max-width: 82%;
+      padding: 0.75rem 1rem;
+      border-radius: 12px;
+      line-height: 1.45;
+      font-size: 0.95rem;
+    }
+    .msg.doctor {
+      align-self: flex-start;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      color: #0f172a;
+    }
+    .msg.user {
+      align-self: flex-end;
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .sender {
+      font-size: 0.72rem;
+      font-weight: 700;
+      opacity: 0.65;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .input-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+    }
+    input {
+      flex: 1;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font: inherit;
+      background: #fff;
+    }
+    input:disabled { background: #e2e8f0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Dr. House — Konzultácia v ambulancii</h1>
+    <button class="ghost" onclick="resetChat()">Nový rozhovor</button>
+  </header>
+
+  <div class="demos" id="demo-buttons"></div>
+
+  <div class="chat-box" id="chat-box"></div>
+
+  <div class="input-bar">
+    <input type="text" id="chat-input" placeholder="Popíšte príznaky pacienta..." />
+    <button id="send-btn" onclick="handleSend()">Odoslať</button>
+  </div>
+
+  <script>
+    const API = "http://localhost:8000";
+    let patient = emptyPatient();
+    let missingColumn = "Symptomy";
+    let isDone = false;
+    let demoCases = [];
+
+    function emptyPatient() {
+      return {
+        "Id-pacienta": "PAC-LIVE",
+        "Meno-Priezvisko": "",
+        "Symptomy": "",
+        "Zivot pacienta za posledny tyzden": "",
+        "Pricina problemu pacienta": "",
+        "Hlavna pricina problemu identifikovaneho AI": "",
+        "Diagnoza": "",
+        "Ponuka liekov": "",
+        "Chronicke ochorenie, ak existuje": ""
+      };
+    }
+
+    function pickVariant(variants) {
+      return variants[Math.floor(Math.random() * variants.length)];
+    }
+
+    function addMessage(role, senderName, text) {
+      const box = document.getElementById("chat-box");
+      const div = document.createElement("div");
+      div.className = `msg ${role}`;
+      div.innerHTML = `<div class="sender">${senderName}</div><div>${escapeHtml(text)}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+    }
+
+    async function loadDemos() {
+      try {
+        const res = await fetch(`${API}/demo-cases`);
+        demoCases = await res.json();
+        const container = document.getElementById("demo-buttons");
+        container.innerHTML = "";
+        demoCases.forEach((c, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "ghost";
+          btn.textContent = `${c["Meno-Priezvisko"]}`;
+          btn.onclick = () => startDemo(idx);
+          container.appendChild(btn);
+        });
+      } catch {
+        addMessage("doctor", "Dr. House", "Nepodarilo sa spojiť so serverom (port 8000).");
+      }
+    }
+
+    function resetChat() {
+      patient = emptyPatient();
+      missingColumn = "Symptomy";
+      isDone = false;
+      document.getElementById("chat-box").innerHTML = "";
+      const input = document.getElementById("chat-input");
+      input.disabled = false;
+      input.value = "";
+      input.placeholder = "Popíšte príznaky pacienta...";
+      document.getElementById("send-btn").disabled = false;
+      addMessage("doctor", "Dr. House", pickVariant([
+        "Dobrý deň. Koho tu dnes máme a aké má ťažkosti?",
+        "Počúvam. Aké príznaky pacienta priviedli do ambulancie?",
+        "Začnime od začiatku — čo pacienta trápi a ako dlho?"
+      ]));
+    }
+
+    async function startDemo(idx) {
+      const src = demoCases[idx];
+      resetChat();
+      patient["Id-pacienta"] = src["Id-pacienta"];
+      patient["Meno-Priezvisko"] = src["Meno-Priezvisko"];
+      const intro = `Pacient ${src["Meno-Priezvisko"]}: ${src["Symptomy"]}`;
+      addMessage("user", "Vy", intro);
+      patient["Symptomy"] = src["Symptomy"];
+      await consultBackend();
+    }
+
+    async function handleSend() {
+      const input = document.getElementById("chat-input");
+      const text = input.value.trim();
+      if (!text || isDone) return;
+
+      addMessage("user", "Vy", text);
+      input.value = "";
+
+      if (missingColumn) {
+        patient[missingColumn] = text;
+      }
+      await consultBackend();
+    }
+
+    async function consultBackend() {
+      const res = await fetch(`${API}/consult`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patient)
+      });
+      const data = await res.json();
+      patient = data.pacient;
+      missingColumn = data.chybajuci_stlpec;
+      isDone = data.hotovo;
+
+      let reply = "";
+      if (data.krok === 1) {
+        const opening = pickVariant([
+          `Bežný postup by hneď ukázal na: ${patient["Diagnoza"]}. Mne tam ale niečo nesedí.`,
+          `Prvá myšlienka každého lekára by bola: ${patient["Diagnoza"]}. Pozrime sa však hlbšie.`,
+          `Papierovo to vyzerá ako učebnicový prípad: ${patient["Diagnoza"]}. Lenže pacienti zamlčia to najdôležitejšie.`
+        ]);
+        reply = `${opening}\n\n${data.ai_otazka}`;
+      } else if (data.krok === 2) {
+        const flagNote = data.rozpor_v_datach ? `\nVšimnite si ten rozpor: ${data.rozpor_v_datach}` : "";
+        const insight = pickVariant([
+          `Aha. To mení celú situáciu — skôr než ${patient["Diagnoza"]} to ukazuje na: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.${flagNote}`,
+          `Presne toto som hľadal. Celý obraz zapadá do: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.${flagNote}`,
+          `Toto nie je náhoda. Skutočný spúšťač je: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.${flagNote}`
+        ]);
+        reply = `${insight}\n\n${data.ai_otazka}`;
+      } else if (data.krok === 3 || data.hotovo) {
+        reply = `Uzavrime to. Keby sme ostali pri prvej diagnóze (${patient["Diagnoza"]}), liečili by sme nesprávnu vec.\n\nSkrytá príčina: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.\n\nPostup a medikácia: ${patient["Ponuka liekov"]}`;
+      } else {
+        reply = data.ai_otazka;
+      }
+
+      addMessage("doctor", "Dr. House", reply);
+
+      const input = document.getElementById("chat-input");
+      if (isDone) {
+        input.disabled = true;
+        input.placeholder = "Konzultácia je uzavretá. Kliknite na 'Nový rozhovor'.";
+        document.getElementById("send-btn").disabled = true;
+      } else {
+        input.placeholder = "Napíšte odpoveď pre Dr. Housea...";
+        const demoMatch = demoCases.find(d => d["Id-pacienta"] === patient["Id-pacienta"]);
+        if (demoMatch && missingColumn && demoMatch[missingColumn]) {
+          input.value = demoMatch[missingColumn];
+        }
+        input.focus();
+      }
+    }
+
+    document.getElementById("chat-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") handleSend();
+    });
+
+    resetChat();
+    loadDemos();
+  </script>
+</body>
+</html>
