@@ -1,0 +1,4 @@
+# Only needed to download the raw datasets (scripts/download_data.py).
+# The dataset builder itself, src/build_dr_house_dataset.py, uses the
+# Python standard library only.
+huggingface_hub>=0.23

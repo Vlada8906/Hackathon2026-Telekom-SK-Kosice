@@ -221,3 +221,42 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# Dr. House dataset pipeline
+# ---------------------------------------------------------------------------
+# Raw datasets in data/ (ddxplus, medcasereasoning, diagnosisarena,
+# augmented-clinical-notes, medical_medicine_dataset, MedText) come from
+# `python3 scripts/download_data.py` or `git lfs pull`. They total ~1.4 GB.
+# NOTE: the files that were committed before this rule existed (git-LFS
+# pointers plus the small MedText / medicine files) are STILL tracked --
+# .gitignore never untracks a file. This rule only stops new raw files from
+# being added. Dataset READMEs and .gitattributes stay tracked.
+data/*/*
+!data/*/README.md
+!data/*/.gitattributes
+!data/ddxplus/release_*.json
+!data/augmented-clinical-notes/template_definitions.json
+!data/dr_house_sample.jsonl
+
+# Generated Dr. House datasets. The full train/val dumps total ~30 MB and are
+# fully reproducible from src/build_dr_house_dataset.py -- only the compact
+# sample is committed, so ignore them explicitly as well.
+data/dr_house_train.jsonl
+data/dr_house_val.jsonl
+data/dr_house_eval_diagnosisarena.jsonl
+
+# Caches written by the pipeline (HF rows API cache) and by tooling
+data/.cache/
+.cache/
+*.tmp
+*.part
+
+# Model / training artifacts that must never be committed
+models/
+checkpoints/
+runs/
+wandb/
+*.safetensors
+*.ckpt
+*.onnx
