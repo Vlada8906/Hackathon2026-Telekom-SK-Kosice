@@ -8,7 +8,7 @@
     * { box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, sans-serif;
-      max-width: 720px;
+      max-width: 1160px;
       margin: 1.5rem auto;
       padding: 0 1rem;
       background: #f1f5f9;
@@ -21,14 +21,47 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.65rem;
     }
     h1 { font-size: 1.35rem; margin: 0; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.75rem;
+    }
     .demos {
       display: flex;
       gap: 0.4rem;
       flex-wrap: wrap;
-      margin-bottom: 0.75rem;
+    }
+    .patient-meta {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      padding: 0.35rem 0.65rem;
+      border-radius: 10px;
+    }
+    .patient-meta label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #475569;
+      white-space: nowrap;
+    }
+    .patient-meta input {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 0.3rem 0.55rem;
+      font-size: 0.85rem;
+      width: 175px;
+      background: #f8fafc;
+    }
+    .patient-meta input.id-input {
+      width: 95px;
     }
     button {
       background: #0f172a;
@@ -40,8 +73,24 @@
       font-size: 0.85rem;
     }
     button:hover { background: #1e293b; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     button.ghost { background: #e2e8f0; color: #0f172a; }
     button.ghost:hover { background: #cbd5e1; }
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1rem;
+      min-height: 0;
+    }
+    @media (max-width: 860px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .chat-col {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
     .chat-box {
       flex: 1;
       background: #ffffff;
@@ -54,7 +103,7 @@
       gap: 0.75rem;
     }
     .msg {
-      max-width: 82%;
+      max-width: 84%;
       padding: 0.75rem 1rem;
       border-radius: 12px;
       line-height: 1.45;
@@ -84,7 +133,7 @@
       gap: 0.5rem;
       margin-top: 0.75rem;
     }
-    input {
+    .input-bar input {
       flex: 1;
       padding: 0.7rem 0.9rem;
       border: 1px solid #cbd5e1;
@@ -92,7 +141,85 @@
       font: inherit;
       background: #fff;
     }
-    input:disabled { background: #e2e8f0; }
+    .input-bar input:disabled { background: #e2e8f0; }
+
+    .checklist-panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1rem;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+    .checklist-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid #e2e8f0;
+      margin-bottom: 0.25rem;
+    }
+    .checklist-header h2 {
+      font-size: 1rem;
+      margin: 0;
+    }
+    .progress-pill {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.2rem 0.6rem;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #334155;
+    }
+    .progress-pill.complete {
+      background: #dcfce7;
+      color: #166534;
+    }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.6rem;
+      padding: 0.55rem 0.7rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      transition: all 0.2s ease;
+    }
+    .check-item.done {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+    .check-icon {
+      font-size: 1rem;
+      line-height: 1.3;
+      flex-shrink: 0;
+    }
+    .check-body {
+      min-width: 0;
+      flex: 1;
+    }
+    .check-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .check-item.done .check-label {
+      color: #166534;
+    }
+    .check-val {
+      font-size: 0.85rem;
+      color: #0f172a;
+      margin-top: 0.15rem;
+      word-break: break-word;
+    }
+    .check-val.empty {
+      color: #94a3b8;
+      font-style: italic;
+    }
   </style>
 </head>
 <body>
@@ -101,13 +228,32 @@
     <button class="ghost" onclick="resetChat()">Nový rozhovor</button>
   </header>
 
-  <div class="demos" id="demo-buttons"></div>
+  <div class="top-bar">
+    <div class="demos" id="demo-buttons"></div>
+    <div class="patient-meta">
+      <label for="meta-id">ID:</label>
+      <input type="text" id="meta-id" class="id-input" placeholder="PAC-001" oninput="syncMetaFromInputs()" />
+      <label for="meta-name">Pacient:</label>
+      <input type="text" id="meta-name" placeholder="Meno a priezvisko" oninput="syncMetaFromInputs()" />
+    </div>
+  </div>
 
-  <div class="chat-box" id="chat-box"></div>
+  <div class="workspace">
+    <div class="chat-col">
+      <div class="chat-box" id="chat-box"></div>
+      <div class="input-bar">
+        <input type="text" id="chat-input" placeholder="Popíšte ťažkosti a príznaky pacienta..." />
+        <button id="send-btn" onclick="handleSend()">Odoslať</button>
+      </div>
+    </div>
 
-  <div class="input-bar">
-    <input type="text" id="chat-input" placeholder="Popíšte príznaky pacienta..." />
-    <button id="send-btn" onclick="handleSend()">Odoslať</button>
+    <aside class="checklist-panel">
+      <div class="checklist-header">
+        <h2>Karta pacienta</h2>
+        <span class="progress-pill" id="checklist-progress">0 / 8</span>
+      </div>
+      <div id="checklist-items"></div>
+    </aside>
   </div>
 
   <script>
@@ -115,11 +261,31 @@
     let patient = emptyPatient();
     let missingColumn = "Symptomy";
     let isDone = false;
+    let isSending = false;
     let demoCases = [];
+
+    const GREETINGS = new Set(["ahoj", "dobry den", "dobrý deň", "cau", "čau", "servus", "hello", "hi", "nazdar"]);
+    const VAGUE_WORDS = new Set(["boli", "bolí", "zle", "neviem", "nic", "nič", "chorý", "chory", "problem", "problém"]);
+    const NONE_ALIASES = new Set(["nie", "nemá", "nema", "žiadne", "ziadne", "bez", "nic", "nič", "-", "none", "no"]);
+
+    const SYMPTOM_HINTS = ["bolesť", "bolest", "kašeľ", "kasel", "horúčk", "horuck", "závrat", "zavrat", "únava", "unava", "slabosť", "slabost", "krv", "teplot", "tachykard", "kŕč", "krc", "tlak", "hrdl", "hlav", "bruch", "viden", "tras", "nespavosť"];
+    const WEEKLY_HINTS = ["týždeň", "tyzden", "včera", "vcera", "spal", "spala", "spánok", "spanok", "alkohol", "drink", "pil", "pila", "bar", "kofeín", "kofein", "káva", "kava", "saun", "diét", "diet", "brúsil", "brusil", "farb", "pleseň", "plesen", "kotol", "prác", "prac", "cvičil", "cvicil", "stres", "jedol", "jedla"];
+    const CHRONIC_HINTS = ["chronick", "liek", "lieky", "berie", "užíva", "uziva", "tlak", "hypertenz", "cukrovk", "diabet", "astm", "warfarín", "warfarin", "lisinopril", "hydrochlorotiazid", "alergi", "srdc"];
+
+    const CHECKLIST_FIELDS = [
+      { key: "Id-pacienta", label: "Id-pacienta" },
+      { key: "Meno-Priezvisko", label: "Meno-Priezvisko" },
+      { key: "Symptomy", label: "Symptomy" },
+      { key: "Zivot pacienta za posledny tyzden", label: "Zivot pacienta za posledny tyzden" },
+      { key: "Chronicke ochorenie, ak existuje", label: "Chronicke ochorenie, ak existuje" },
+      { key: "Diagnoza", label: "Diagnoza (prvotný odhad)" },
+      { key: "Hlavna pricina problemu identifikovaneho AI", label: "Hlavna pricina problemu identifikovaneho AI" },
+      { key: "Ponuka liekov", label: "Ponuka liekov" }
+    ];
 
     function emptyPatient() {
       return {
-        "Id-pacienta": "PAC-LIVE",
+        "Id-pacienta": "",
         "Meno-Priezvisko": "",
         "Symptomy": "",
         "Zivot pacienta za posledny tyzden": "",
@@ -129,6 +295,83 @@
         "Ponuka liekov": "",
         "Chronicke ochorenie, ak existuje": ""
       };
+    }
+
+    function looksLikePersonName(text) {
+      const clean = text.trim().replace(/[.!,]+$/g, "");
+      const words = clean.split(/\s+/);
+      if (words.length < 1 || words.length > 3) return false;
+      const low = clean.toLowerCase();
+      if (GREETINGS.has(low) || VAGUE_WORDS.has(low) || NONE_ALIASES.has(low)) return false;
+      if (/\d/.test(clean)) return false;
+      if (SYMPTOM_HINTS.some(h => low.includes(h))) return false;
+      return words.every(w => /^[A-ZÁÄČĎÉÍĹĽŇÓÔŔŠŤÚÝŽ][a-záäčďéíĺľňóôŕšťúýž]+$/.test(w));
+    }
+
+    function extractInlineFields(text) {
+      const parts = text.split(/[.;|\n]+/).map(p => p.trim()).filter(Boolean);
+      if (parts.length <= 1) return { symptoms: text.trim(), weekly: "", chronic: "" };
+
+      const sym = [];
+      const week = [];
+      const chr = [];
+
+      parts.forEach(part => {
+        const low = part.toLowerCase();
+        if (CHRONIC_HINTS.some(k => low.includes(k))) {
+          chr.push(part);
+        } else if (WEEKLY_HINTS.some(k => low.includes(k))) {
+          week.push(part);
+        } else {
+          sym.push(part);
+        }
+      });
+
+      return {
+        symptoms: sym.join(". "),
+        weekly: week.join(". "),
+        chronic: chr.join(". ")
+      };
+    }
+
+    function syncMetaFromInputs() {
+      patient["Id-pacienta"] = document.getElementById("meta-id").value.trim();
+      patient["Meno-Priezvisko"] = document.getElementById("meta-name").value.trim();
+      renderChecklist();
+    }
+
+    function syncInputsFromMeta() {
+      document.getElementById("meta-id").value = patient["Id-pacienta"] || "";
+      document.getElementById("meta-name").value = patient["Meno-Priezvisko"] || "";
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById("checklist-items");
+      container.innerHTML = "";
+      let completedCount = 0;
+
+      CHECKLIST_FIELDS.forEach(field => {
+        const rawVal = (patient[field.key] || "").trim();
+        const isFilled = rawVal.length > 0;
+        if (isFilled) completedCount++;
+
+        const item = document.createElement("div");
+        item.className = `check-item ${isFilled ? "done" : ""}`;
+        item.innerHTML = `
+          <div class="check-icon">${isFilled ? "✅" : "⬜"}</div>
+          <div class="check-body">
+            <div class="check-label">${escapeHtml(field.label)}</div>
+            <div class="check-val ${isFilled ? "" : "empty"}">
+              ${isFilled ? escapeHtml(rawVal) : "Čaká na doplnenie..."}
+            </div>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      const pill = document.getElementById("checklist-progress");
+      pill.textContent = `${completedCount} / ${CHECKLIST_FIELDS.length}`;
+      pill.className = `progress-pill ${completedCount === CHECKLIST_FIELDS.length ? "complete" : ""}`;
     }
 
     function pickVariant(variants) {
@@ -145,7 +388,7 @@
     }
 
     function escapeHtml(str) {
-      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>");
     }
 
     async function loadDemos() {
@@ -170,91 +413,159 @@
       patient = emptyPatient();
       missingColumn = "Symptomy";
       isDone = false;
+      isSending = false;
+      syncInputsFromMeta();
       document.getElementById("chat-box").innerHTML = "";
       const input = document.getElementById("chat-input");
       input.disabled = false;
       input.value = "";
-      input.placeholder = "Popíšte príznaky pacienta...";
+      input.placeholder = "Popíšte ťažkosti a príznaky pacienta...";
       document.getElementById("send-btn").disabled = false;
+      renderChecklist();
       addMessage("doctor", "Dr. House", pickVariant([
-        "Dobrý deň. Koho tu dnes máme a aké má ťažkosti?",
-        "Počúvam. Aké príznaky pacienta priviedli do ambulancie?",
+        "Dobrý deň. Meno pacienta si zapíšte hore a povedzte mi, aké má ťažkosti.",
+        "Počúvam. Aké príznaky priviedli pacienta do ambulancie?",
         "Začnime od začiatku — čo pacienta trápi a ako dlho?"
       ]));
     }
 
     async function startDemo(idx) {
+      if (isSending) return;
       const src = demoCases[idx];
       resetChat();
       patient["Id-pacienta"] = src["Id-pacienta"];
       patient["Meno-Priezvisko"] = src["Meno-Priezvisko"];
-      const intro = `Pacient ${src["Meno-Priezvisko"]}: ${src["Symptomy"]}`;
-      addMessage("user", "Vy", intro);
+      syncInputsFromMeta();
+      addMessage("user", "Vy", src["Symptomy"]);
       patient["Symptomy"] = src["Symptomy"];
+      renderChecklist();
       await consultBackend();
     }
 
     async function handleSend() {
       const input = document.getElementById("chat-input");
       const text = input.value.trim();
-      if (!text || isDone) return;
+      if (!text || isDone || isSending) return;
 
       addMessage("user", "Vy", text);
       input.value = "";
+      const low = text.toLowerCase().replace(/[.!,]+$/g, "");
 
-      if (missingColumn) {
+      // Frontend ošetrenie edge cases pre stĺpec Symptomy (bez potreby meniť app.py)
+      if (missingColumn === "Symptomy") {
+        if (GREETINGS.has(low)) {
+          addMessage("doctor", "Dr. House", "Dobrý deň. Poďme rovno k veci — aké konkrétne príznaky alebo ťažkosti pacient má?");
+          return;
+        }
+        if (looksLikePersonName(text)) {
+          patient["Meno-Priezvisko"] = text.replace(/[.!,]+$/g, "");
+          if (!patient["Id-pacienta"]) {
+            patient["Id-pacienta"] = `PAC-${Math.floor(100 + Math.random() * 900)}`;
+          }
+          syncInputsFromMeta();
+          renderChecklist();
+          addMessage("doctor", "Dr. House", `Dobre, máme tu pacienta ${patient["Meno-Priezvisko"]}. Aké má konkrétne ťažkosti a ako dlho trvajú?`);
+          return;
+        }
+        if (VAGUE_WORDS.has(low) || text.length < 4) {
+          addMessage("doctor", "Dr. House", "Toto je príliš všeobecné. Popíšte prosím konkrétne príznaky (napr. bolesť, teplota, kašeľ, závraty).");
+          return;
+        }
+
+        const extracted = extractInlineFields(text);
+        if (!extracted.symptoms) {
+          addMessage("doctor", "Dr. House", "Rozumiem kontextu, ale napíšte mi najprv, aké má pacient telesné príznaky.");
+          return;
+        }
+        patient["Symptomy"] = extracted.symptoms;
+        if (extracted.weekly && !patient["Zivot pacienta za posledny tyzden"]) {
+          patient["Zivot pacienta za posledny tyzden"] = extracted.weekly;
+        }
+        if (extracted.chronic && !patient["Chronicke ochorenie, ak existuje"]) {
+          patient["Chronicke ochorenie, ak existuje"] = extracted.chronic;
+        }
+      } else if (missingColumn === "Zivot pacienta za posledny tyzden") {
+        patient[missingColumn] = NONE_ALIASES.has(low) ? "Bez mimoriadnych zmien v režime" : text;
+      } else if (missingColumn === "Chronicke ochorenie, ak existuje") {
+        patient[missingColumn] = NONE_ALIASES.has(low) ? "Žiadne" : text;
+      } else if (missingColumn) {
         patient[missingColumn] = text;
       }
+
+      if (!patient["Id-pacienta"]) {
+        patient["Id-pacienta"] = `PAC-${Math.floor(100 + Math.random() * 900)}`;
+      }
+      if (!patient["Meno-Priezvisko"]) {
+        patient["Meno-Priezvisko"] = "Neznámy pacient";
+      }
+      syncInputsFromMeta();
+      renderChecklist();
       await consultBackend();
     }
 
     async function consultBackend() {
-      const res = await fetch(`${API}/consult`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(patient)
-      });
-      const data = await res.json();
-      patient = data.pacient;
-      missingColumn = data.chybajuci_stlpec;
-      isDone = data.hotovo;
-
-      let reply = "";
-      if (data.krok === 1) {
-        const opening = pickVariant([
-          `Bežný postup by hneď ukázal na: ${patient["Diagnoza"]}. Mne tam ale niečo nesedí.`,
-          `Prvá myšlienka každého lekára by bola: ${patient["Diagnoza"]}. Pozrime sa však hlbšie.`,
-          `Papierovo to vyzerá ako učebnicový prípad: ${patient["Diagnoza"]}. Lenže pacienti zamlčia to najdôležitejšie.`
-        ]);
-        reply = `${opening}\n\n${data.ai_otazka}`;
-      } else if (data.krok === 2) {
-        const flagNote = data.rozpor_v_datach ? `\nVšimnite si ten rozpor: ${data.rozpor_v_datach}` : "";
-        const insight = pickVariant([
-          `Aha. To mení celú situáciu — skôr než ${patient["Diagnoza"]} to ukazuje na: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.${flagNote}`,
-          `Presne toto som hľadal. Celý obraz zapadá do: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.${flagNote}`,
-          `Toto nie je náhoda. Skutočný spúšťač je: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.${flagNote}`
-        ]);
-        reply = `${insight}\n\n${data.ai_otazka}`;
-      } else if (data.krok === 3 || data.hotovo) {
-        reply = `Uzavrime to. Keby sme ostali pri prvej diagnóze (${patient["Diagnoza"]}), liečili by sme nesprávnu vec.\n\nSkrytá príčina: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.\n\nPostup a medikácia: ${patient["Ponuka liekov"]}`;
-      } else {
-        reply = data.ai_otazka;
-      }
-
-      addMessage("doctor", "Dr. House", reply);
-
+      isSending = true;
+      const sendBtn = document.getElementById("send-btn");
       const input = document.getElementById("chat-input");
-      if (isDone) {
-        input.disabled = true;
-        input.placeholder = "Konzultácia je uzavretá. Kliknite na 'Nový rozhovor'.";
-        document.getElementById("send-btn").disabled = true;
-      } else {
-        input.placeholder = "Napíšte odpoveď pre Dr. Housea...";
-        const demoMatch = demoCases.find(d => d["Id-pacienta"] === patient["Id-pacienta"]);
-        if (demoMatch && missingColumn && demoMatch[missingColumn]) {
-          input.value = demoMatch[missingColumn];
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${API}/consult`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(patient)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        patient = data.pacient;
+        missingColumn = data.chybajuci_stlpec;
+        isDone = data.hotovo;
+        syncInputsFromMeta();
+        renderChecklist();
+
+        let reply = "";
+        if (data.krok === 1) {
+          const opening = pickVariant([
+            `Bežný postup by hneď ukázal na: ${patient["Diagnoza"]}. Mne tam ale niečo nesedí.`,
+            `Prvá myšlienka každého lekára by bola: ${patient["Diagnoza"]}. Pozrime sa však hlbšie.`,
+            `Papierovo to vyzerá ako učebnicový prípad: ${patient["Diagnoza"]}. Lenže pacienti zamlčia to najdôležitejšie.`
+          ]);
+          reply = `${opening}\n\n${data.ai_otazka}`;
+        } else if (data.krok === 2) {
+          const flagNote = data.rozpor_v_datach ? `\nVšimnite si ten rozpor: ${data.rozpor_v_datach}` : "";
+          const insight = pickVariant([
+            `Aha. To mení celú situáciu — skôr než ${patient["Diagnoza"]} to ukazuje na: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.${flagNote}`,
+            `Presne toto som hľadal. Celý obraz zapadá do: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.${flagNote}`,
+            `Toto nie je náhoda. Skutočný spúšťač je: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.${flagNote}`
+          ]);
+          reply = `${insight}\n\n${data.ai_otazka}`;
+        } else if (data.krok === 3 || data.hotovo) {
+          reply = `Uzavrime to. Keby sme ostali pri prvej diagnóze (${patient["Diagnoza"]}), liečili by sme nesprávnu vec.\n\nSkrytá príčina: ${patient["Hlavna pricina problemu identifikovaneho AI"]}.\n\nPostup a medikácia: ${patient["Ponuka liekov"]}`;
+        } else {
+          reply = data.ai_otazka;
         }
-        input.focus();
+
+        addMessage("doctor", "Dr. House", reply);
+
+        if (isDone) {
+          input.disabled = true;
+          input.placeholder = "Konzultácia je uzavretá. Kliknite na 'Nový rozhovor'.";
+          sendBtn.disabled = true;
+        } else {
+          sendBtn.disabled = false;
+          input.placeholder = "Napíšte odpoveď pre Dr. Housea...";
+          const demoMatch = demoCases.find(d => d["Id-pacienta"] === patient["Id-pacienta"]);
+          if (demoMatch && missingColumn && demoMatch[missingColumn]) {
+            input.value = demoMatch[missingColumn];
+          }
+          input.focus();
+        }
+      } catch (err) {
+        sendBtn.disabled = false;
+        addMessage("doctor", "Dr. House", "Chyba spojenia so serverom. Skontrolujte, či beží app.py na porte 8000.");
+      } finally {
+        isSending = false;
       }
     }
 
