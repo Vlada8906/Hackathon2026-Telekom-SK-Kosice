@@ -1,0 +1,59 @@
+{"trigger":"Olanzapine – nové nasadenie (10 mg/noc)","evidence":"Začal olanzapine 10 mg na noc 3 dni pred príjmom; neck twisting začal na 2. deň a zhoršil sa na 3. deň.","source":"patient_record"}
+{"trigger":"Olanzapine – publikované prípady abnormálnej kontrakcie krčných svalov","evidence":"V medication context je uvedená reported reaction: „Pain and discomfort in neck, sustained and abnormal contraction of neck muscles, requiring assistance in daily chores“.","source":"case_report"}
+{"trigger":"Cannabis – vysadenie pred antipsychotickou liečbou","evidence":"Occasional cannabis, stopped two weeks ago; first psychotic episode after cannabis use.","source":"patient_record"}
+Maybe "first psychotic episode after cannabis use" is in patient record, not medication. Good.
+
+Need "contradictions" include "worse when watched" and "relax lying down" as atypical. Need "movements come in spasms" and "difficulty speaking" without objective laryngeal signs. "Olanzapine is not high-potency typical antipsychotic" but can cause. Let's craft concise but thorough.
+
+Potential issue: The patient is 24-year-old man with first psychotic episode after cannabis use. Could the neck twisting be "cannabis-induced dystonia"? There are case reports of cannabis-induced dystonia? Not common. But olanzapine more likely. Also "worse when watched" could be paroxysmal dystonia? No. Could be "acute dystonic reaction" with "sensory trick". 
+
+Need think about "jaw clenching" could be "trismus" due to dystonia; "difficulty speaking" could be "dysarthria" due to oromandibular dystonia. This is a medical emergency if laryngeal. Good.
+
+Need maybe mention "No rash" could be irrelevant; "no rigidity" argues against NMS; "normal reflexes" argues against serotonin syndrome? Actually serotonin syndrome has hyperreflexia, clonus; absent. Good.
+
+Need "obvious hypothesis" perhaps "Neuroleptic malignant syndrome" because antipsychotic and movement symptoms? But no fever/rigidity/confusion, so obvious single-pass assistant might think "acute dystonia" due to olanzapine. The prompt says "obvious answer probably wrong" but we can still identify. The "obvious hypothesis" could be "acute dystonia from olanzapine" and then contradictions lead to "functional movement disorder" maybe refined? Wait Dr House method: obvious hypothesis likely wrong. But here the obvious is acute dystonia. Need decide if refined should be functional movement disorder because of contradictions. The case details "worse when watched and relax slightly when lies down" strongly suggests functional movement disorder. But medication timing also strong. What is the intended diagnosis? Let's evaluate.
+
+The case: 24-year-old man with acute onset involuntary twisting of neck to right, jaw clenching, difficulty speaking. Spasms worse when watched, relax lying down. Started olanzapine 10 mg 3 days ago. Afebrile, no rash, no rigidity, normal reflexes, no confusion. This is likely a case from a medical exam about "acute dystonia" vs "functional movement disorder". The phrase "worse when watched and relax slightly when he lies down" is a classic clue for psychogenic/functional movement disorder. But acute dystonia can be worsened by anxiety and relieved by relaxation. Is there a known phenomenon "acute dystonia worsened by observation"? Dystonia often disappears with sleep; may improve with relaxation. The "worse when watched" is more functional. Also "movements come in spasms" not sustained; "involuntary twisting" can be dystonia. The absence of rigidity/fever rules out NMS. The medication started 3 days ago is a strong temporal clue. If the intended answer is "olanzapine-induced acute dystonia", why include "worse when watched" and "relax lying down"? Could be to test that dystonia can be exacerbated by attention? Hmm.
+
+Could there be "acute dystonic reaction" with "sensory trick" and "relief with relaxation" but not "worse when watched"? Many movement disorders (including organic) can be suggestible; but functional is more likely if distractibility. The case says "worse when he is watched" not "distractible" or "entrainment". It might be a red herring. The medication context includes a case report of "Pain and discomfort in neck, sustained and abnormal contraction of neck muscles" specifically for olanzapine. That strongly supports olanzapine-induced neck dystonia. They provided that in medication context to guide. So refined should be acute dystonia, with functional overlay possible. Good.
+
+Need maybe mention "acute dystonia is a clinical diagnosis; response to anticholinergic is supportive." 
+
+Need "confidence": medium or high? Given specific medication context case report, high? But observation effect. Use medium. 
+
+Need "insufficient_information": false because enough for probable management. But could be true due to no exam. Hmm.
+
+Need ensure JSON no markdown. Use valid JSON with diacritics. Need escape quotes? We can use curly quotes inside strings; valid JSON? Curly quotes are unicode, okay. Avoid unescaped double quotes. Use „“ or single quotes. JSON strings can contain curly quotes. Need avoid newline? We can format pretty JSON. That's okay.
+
+Need include "source" values exactly. The schema says source: "patient_record" | "medication_list" | "case_report" | "guideline". Use those.
+
+Need "questions_for_doctor" ordered. Each object with question and why. Use Slovak. 
+
+Need "plan" object fields exact. "immediate_actions", "risks", "prognosis", "falsifiers". Good.
+
+Need maybe "remaining_differential" list with one "functional movement disorder" etc. 
+
+Need include "insufficient_information": false. 
+
+Let's draft JSON in Slovak.
+
+Potential issue: "olanzapine" drug name should remain original, but Slovak text might say "olanzapínom" inflected. The rule says keep drug names original. Better use "olanzapine" as indeclinable? In Slovak, drug names often not inflected? We can write "olanzapine" in all cases to be safe, e.g., "indukovaná olanzapine", "po nasadení olanzapine". It may sound ungrammatical but follows rule. Use "olanzapine" exactly.
+
+Need "torticollis" Latin. "oromandibulárna dystónia" has Slovak adjective; maybe "oromandibular dystonia" English. Use "oromandibular dystonia". "acute dystonic reaction" English term. "functional movement disorder" English. "neuroleptic malignant syndrome (NMS)" English. 
+
+Need "obvious_hypothesis.diagnosis": "Akútna dystonická reakcia (acute dystonic reaction) indukovaná olanzapine – torticollis a oromandibular dystonia." Good.
+
+"why_convincing": "Mladý muž, nové nasadenie olanzapine 10 mg, začiatok na 2. deň a akútne spazmy krku/čeľuste; bez horúčky, rigidity a zmätenosti, čo je typické pre akútnu dystóniu a nie NMS." 
+
+Contradictions:
+- "„worse when he is watched“ a „relax slightly when he lies down“ nie sú typické kartinálne znaky akútnej dystónie; zvýrazňujú možný functional movement disorder alebo funkčný prekryv."
+- "Pohyby sú popísané ako „come in spasms“ a nie ako trvalé fixované dystonické postavenie; diferenciálne to otvára functional movement disorder."
+- "„difficulty speaking“ nie je bližšie špecifikované (dysfónia, dysfágia, stridor, trizmus?) – chýba objektívne potvrdenie oromandibulárnej/laryngeálnej dystónie."
+- "Olanzapine je atypické antipsychotikum s nižším rizikom akútnej dystónie než vysokopotentné D2 antagonisty; riziko však nie je nulové, najmä u mladého muža na začiatku liečby."
+- "Afebrilita, normálne reflexy, žiadna rigidita a žiadna zmätenosť robia NMS nepravdepodobným, ale nevylučujú inú liekovú reakciu; chýba CK a autonómne parametre."
+Need maybe not too many.
+
+Hidden triggers: as above.
+
+Refined hypothesis:
+diagnosis: "Akútna dystonická reakcia indukovaná olanzapine (torticollis/oromand

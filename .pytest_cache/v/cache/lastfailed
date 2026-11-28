@@ -1,0 +1,4 @@
+{
+  "tests/test_pipeline.py::test_parse_summary_returns_empty_dict_on_garbage": true,
+  "tests/test_pipeline.py::test_mined_index_finds_olanzapine_dystonia": true
+}

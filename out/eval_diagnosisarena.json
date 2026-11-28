@@ -1,0 +1,2570 @@
+{
+  "summary": {
+    "cases": 60,
+    "base_accuracy": 0.2833,
+    "house_accuracy": 0.4667,
+    "delta": 0.1833,
+    "base_unanswered": 0,
+    "house_unanswered": 0,
+    "flagged_insufficient": 0,
+    "cases_where_house_asks_questions": 60
+  },
+  "results": [
+    {
+      "case_id": 1,
+      "truth": "A",
+      "base": {
+        "letter": "D",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": false
+      },
+      "obvious_hypothesis": "Meningioma (cutaneous scalp meningioma)",
+      "refined_hypothesis": "Primary cutaneous meningioma",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'meningothelial hamartoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude meningothelial hamartoma?",
+          "why": "The nearest published precedent (case_report) resolved to meningothelial hamartoma at a retrieval score of 0.21."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for meningothelial hamartoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for meningothelial hamartoma."
+        ]
+      }
+    },
+    {
+      "case_id": 2,
+      "truth": "B",
+      "base": {
+        "letter": "B",
+        "correct": true
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Scrotal ulceration secondary to induction chemotherapy with ATRA",
+      "refined_hypothesis": "Sweet's syndrome (acute febrile neutrophilic dermatosis)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'benign multicystic mesothelioma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude benign multicystic mesothelioma?",
+          "why": "The nearest published precedent (case_report) resolved to benign multicystic mesothelioma at a retrieval score of 0.22."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for benign multicystic mesothelioma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for benign multicystic mesothelioma."
+        ]
+      }
+    },
+    {
+      "case_id": 3,
+      "truth": "C",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "C",
+        "correct": true
+      },
+      "obvious_hypothesis": "Cerebral Cavernous Malformations (CCM)",
+      "refined_hypothesis": "Familial cerebral cavernous malformations",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Acroangiodermatitis', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Acroangiodermatitis?",
+          "why": "The nearest published precedent (case_report) resolved to Acroangiodermatitis at a retrieval score of 0.18."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Acroangiodermatitis before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Acroangiodermatitis."
+        ]
+      }
+    },
+    {
+      "case_id": 4,
+      "truth": "C",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "C",
+        "correct": true
+      },
+      "obvious_hypothesis": "Epithelioid hemangioma",
+      "refined_hypothesis": "Microvenular hemangioma (MVH)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'hibernoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude hibernoma?",
+          "why": "The nearest published precedent (case_report) resolved to hibernoma at a retrieval score of 0.20."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for hibernoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for hibernoma."
+        ]
+      }
+    },
+    {
+      "case_id": 5,
+      "truth": "D",
+      "base": {
+        "letter": "D",
+        "correct": true
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Left maxillary giant cell reparative granuloma (GCRG)",
+      "refined_hypothesis": "Left maxillary giant cell reparative granuloma (GCRG)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'primary maxillary sinus mucocele', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude primary maxillary sinus mucocele?",
+          "why": "The nearest published precedent (case_report) resolved to primary maxillary sinus mucocele at a retrieval score of 0.33."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for primary maxillary sinus mucocele before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for primary maxillary sinus mucocele."
+        ]
+      }
+    },
+    {
+      "case_id": 6,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "C",
+        "correct": false
+      },
+      "obvious_hypothesis": "Metastatic Crohn disease",
+      "refined_hypothesis": "Crohn's disease",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Epithelioid sarcoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Epithelioid sarcoma?",
+          "why": "The nearest published precedent (case_report) resolved to Epithelioid sarcoma at a retrieval score of 0.21."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Epithelioid sarcoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Epithelioid sarcoma."
+        ]
+      }
+    },
+    {
+      "case_id": 7,
+      "truth": "B",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Stiff skin syndrome",
+      "refined_hypothesis": "Congenital Fascial Dystrophy (Stiff Skin Syndrome)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Linear atrophoderma of Moulin', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Linear atrophoderma of Moulin?",
+          "why": "The nearest published precedent (case_report) resolved to Linear atrophoderma of Moulin at a retrieval score of 0.20."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Linear atrophoderma of Moulin before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Linear atrophoderma of Moulin."
+        ]
+      }
+    },
+    {
+      "case_id": 8,
+      "truth": "C",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "A",
+        "correct": false
+      },
+      "obvious_hypothesis": "Chronic granulomatous fungal infection (unspecified)",
+      "refined_hypothesis": "Chronic granulomatous fungal infection (unspecified)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Sebaceous carcinoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Sebaceous carcinoma?",
+          "why": "The nearest published precedent (case_report) resolved to Sebaceous carcinoma at a retrieval score of 0.23."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Sebaceous carcinoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Sebaceous carcinoma."
+        ]
+      }
+    },
+    {
+      "case_id": 9,
+      "truth": "A",
+      "base": {
+        "letter": "D",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Aquagenic wrinkling of the palms",
+      "refined_hypothesis": "Aquagenic wrinkling of the palms",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Symmetrical acrokeratoderma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Symmetrical acrokeratoderma?",
+          "why": "The nearest published precedent (case_report) resolved to Symmetrical acrokeratoderma at a retrieval score of 0.30."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Symmetrical acrokeratoderma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Symmetrical acrokeratoderma."
+        ]
+      }
+    },
+    {
+      "case_id": 10,
+      "truth": "D",
+      "base": {
+        "letter": "B",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Lupus Erythematosus",
+      "refined_hypothesis": "Facial discoid dermatosis (FDD)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'psoriasis', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude psoriasis?",
+          "why": "The nearest published precedent (case_report) resolved to psoriasis at a retrieval score of 0.23."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for psoriasis before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for psoriasis."
+        ]
+      }
+    },
+    {
+      "case_id": 11,
+      "truth": "D",
+      "base": {
+        "letter": "D",
+        "correct": true
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Acute dacryocystitis with secondary optic nerve injury",
+      "refined_hypothesis": "Acute dacryocystitis with secondary optic nerve injury",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'PleomorphicAdenoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude PleomorphicAdenoma?",
+          "why": "The nearest published precedent (case_report) resolved to PleomorphicAdenoma at a retrieval score of 0.25."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for PleomorphicAdenoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for PleomorphicAdenoma."
+        ]
+      }
+    },
+    {
+      "case_id": 12,
+      "truth": "C",
+      "base": {
+        "letter": "C",
+        "correct": true
+      },
+      "house": {
+        "letter": "C",
+        "correct": true
+      },
+      "obvious_hypothesis": "Kaposiform hemangioendothelioma (KHE) of the internal auditory canal",
+      "refined_hypothesis": "Kaposiform hemangioendothelioma (KHE) of the internal auditory canal",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Lipoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Lipoma?",
+          "why": "The nearest published precedent (case_report) resolved to Lipoma at a retrieval score of 0.29."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Lipoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Lipoma."
+        ]
+      }
+    },
+    {
+      "case_id": 13,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "A",
+        "correct": true
+      },
+      "obvious_hypothesis": "Gadolinium-associated plaques (GAP)",
+      "refined_hypothesis": "Gadolinium-associated plaques (GAP)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Linear atrophoderma of Moulin', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Linear atrophoderma of Moulin?",
+          "why": "The nearest published precedent (case_report) resolved to Linear atrophoderma of Moulin at a retrieval score of 0.20."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Linear atrophoderma of Moulin before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Linear atrophoderma of Moulin."
+        ]
+      }
+    },
+    {
+      "case_id": 14,
+      "truth": "C",
+      "base": {
+        "letter": "D",
+        "correct": false
+      },
+      "house": {
+        "letter": "A",
+        "correct": false
+      },
+      "obvious_hypothesis": "Severe hypercalcemia due to calcium supplementation",
+      "refined_hypothesis": "Milk-alkali syndrome",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'bundle branch reentrant tachycardia', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude bundle branch reentrant tachycardia?",
+          "why": "The nearest published precedent (case_report) resolved to bundle branch reentrant tachycardia at a retrieval score of 0.25."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for bundle branch reentrant tachycardia before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for bundle branch reentrant tachycardia."
+        ]
+      }
+    },
+    {
+      "case_id": 15,
+      "truth": "B",
+      "base": {
+        "letter": "C",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Oral histoplasmosis",
+      "refined_hypothesis": "Deep fungal infection such as blastomycosis",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'traumatic ulcerative granuloma with stromal eosinophilia', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude traumatic ulcerative granuloma with stromal eosinophilia?",
+          "why": "The nearest published precedent (case_report) resolved to traumatic ulcerative granuloma with stromal eosinophilia at a retrieval score of 0.29."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for traumatic ulcerative granuloma with stromal eosinophilia before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for traumatic ulcerative granuloma with stromal eosinophilia."
+        ]
+      }
+    },
+    {
+      "case_id": 16,
+      "truth": "C",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "C",
+        "correct": true
+      },
+      "obvious_hypothesis": "Prolactinoma",
+      "refined_hypothesis": "Giant macroprolactinoma",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Ganglioneuroma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Ganglioneuroma?",
+          "why": "The nearest published precedent (case_report) resolved to Ganglioneuroma at a retrieval score of 0.26."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Ganglioneuroma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Ganglioneuroma."
+        ]
+      }
+    },
+    {
+      "case_id": 17,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "B",
+        "correct": false
+      },
+      "obvious_hypothesis": "Nodular amyloid",
+      "refined_hypothesis": "Primary localized cutaneous amyloidosis (macular/lichen type)",
+      "contradictions": [],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "What is the full symptom timeline, and what changed before onset?",
+          "why": "No precedent was similar enough to name a cause; the timeline is the cheapest way to separate the plausible hypotheses."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "No precedent is close enough to justify a targeted test yet."
+        ]
+      }
+    },
+    {
+      "case_id": 18,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "A",
+        "correct": true
+      },
+      "obvious_hypothesis": "ERK inhibitor-associated retinopathy (ERKAR)",
+      "refined_hypothesis": "ERK inhibitor-associated retinopathy (ERKAR)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Uveal melanoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Uveal melanoma?",
+          "why": "The nearest published precedent (case_report) resolved to Uveal melanoma at a retrieval score of 0.26."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Uveal melanoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Uveal melanoma."
+        ]
+      }
+    },
+    {
+      "case_id": 19,
+      "truth": "D",
+      "base": {
+        "letter": "D",
+        "correct": true
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Follicular thyroid carcinoma with manubrial invasion",
+      "refined_hypothesis": "Follicular thyroid carcinoma with manubrial invasion",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Cavernous hemangioma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Cavernous hemangioma?",
+          "why": "The nearest published precedent (case_report) resolved to Cavernous hemangioma at a retrieval score of 0.29."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Cavernous hemangioma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Cavernous hemangioma."
+        ]
+      }
+    },
+    {
+      "case_id": 20,
+      "truth": "D",
+      "base": {
+        "letter": "D",
+        "correct": true
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Drug-induced ANCA vasculitis secondary to hydralazine",
+      "refined_hypothesis": "Drug-induced ANCA vasculitis secondary to hydralazine",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'amyopathic dermatomyositis', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude amyopathic dermatomyositis?",
+          "why": "The nearest published precedent (case_report) resolved to amyopathic dermatomyositis at a retrieval score of 0.20."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for amyopathic dermatomyositis before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for amyopathic dermatomyositis."
+        ]
+      }
+    },
+    {
+      "case_id": 21,
+      "truth": "C",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "C",
+        "correct": true
+      },
+      "obvious_hypothesis": "Ocular Compartment Syndrome",
+      "refined_hypothesis": "Saturday night retinopathy with orbital compression syndrome",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Diffuse retinal pigment epitheliopathy', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Diffuse retinal pigment epitheliopathy?",
+          "why": "The nearest published precedent (case_report) resolved to Diffuse retinal pigment epitheliopathy at a retrieval score of 0.37."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Diffuse retinal pigment epitheliopathy before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Diffuse retinal pigment epitheliopathy."
+        ]
+      }
+    },
+    {
+      "case_id": 22,
+      "truth": "D",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Systemic lupus erythematosus",
+      "refined_hypothesis": "Antimelanoma differentiation associated gene 5 clinically amyopathic dermatomyositis",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'bullous systemic lupus erythematosus', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude bullous systemic lupus erythematosus?",
+          "why": "The nearest published precedent (case_report) resolved to bullous systemic lupus erythematosus at a retrieval score of 0.22."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for bullous systemic lupus erythematosus before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for bullous systemic lupus erythematosus."
+        ]
+      }
+    },
+    {
+      "case_id": 23,
+      "truth": "B",
+      "base": {
+        "letter": "D",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": true
+      },
+      "obvious_hypothesis": "Antibiotic-associated diarrhea",
+      "refined_hypothesis": "Postinfectious altered bowel habits with C. difficile colonization",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'melanosis coli', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude melanosis coli?",
+          "why": "The nearest published precedent (case_report) resolved to melanosis coli at a retrieval score of 0.26."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for melanosis coli before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for melanosis coli."
+        ]
+      }
+    },
+    {
+      "case_id": 24,
+      "truth": "D",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "C",
+        "correct": false
+      },
+      "obvious_hypothesis": "Foreign body granulomas",
+      "refined_hypothesis": "Foreign body granulomatous reaction due to retained mineral fragments",
+      "contradictions": [],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "What is the full symptom timeline, and what changed before onset?",
+          "why": "No precedent was similar enough to name a cause; the timeline is the cheapest way to separate the plausible hypotheses."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "No precedent is close enough to justify a targeted test yet."
+        ]
+      }
+    },
+    {
+      "case_id": 25,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "B",
+        "correct": false
+      },
+      "obvious_hypothesis": "Drug-induced bilateral choroidal detachment",
+      "refined_hypothesis": "Drug-induced ciliochoroidal effusion",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Vogt-Koyanagi-Harada disease', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Vogt-Koyanagi-Harada disease?",
+          "why": "The nearest published precedent (case_report) resolved to Vogt-Koyanagi-Harada disease at a retrieval score of 0.29."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Vogt-Koyanagi-Harada disease before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Vogt-Koyanagi-Harada disease."
+        ]
+      }
+    },
+    {
+      "case_id": 26,
+      "truth": "C",
+      "base": {
+        "letter": "D",
+        "correct": false
+      },
+      "house": {
+        "letter": "A",
+        "correct": false
+      },
+      "obvious_hypothesis": "Caustic esophageal injury with stricture",
+      "refined_hypothesis": "Chemical or thermal burn injury to the oropharynx and larynx from the e-cigarette",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'lipoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude lipoma?",
+          "why": "The nearest published precedent (case_report) resolved to lipoma at a retrieval score of 0.31."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for lipoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for lipoma."
+        ]
+      }
+    },
+    {
+      "case_id": 27,
+      "truth": "D",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Leukemia cutis (myeloid sarcoma)",
+      "refined_hypothesis": "Histiocytoid Sweet syndrome",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'hibernoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude hibernoma?",
+          "why": "The nearest published precedent (case_report) resolved to hibernoma at a retrieval score of 0.28."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for hibernoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for hibernoma."
+        ]
+      }
+    },
+    {
+      "case_id": 28,
+      "truth": "B",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "C",
+        "correct": false
+      },
+      "obvious_hypothesis": "Atrial flutter with bradycardia",
+      "refined_hypothesis": "Atrial Flutter with Variable Block",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Dual AV nodal response', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Dual AV nodal response?",
+          "why": "The nearest published precedent (case_report) resolved to Dual AV nodal response at a retrieval score of 0.25."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Dual AV nodal response before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Dual AV nodal response."
+        ]
+      }
+    },
+    {
+      "case_id": 29,
+      "truth": "A",
+      "base": {
+        "letter": "D",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Invasive bacterial rhinosinusitis with orbital apex syndrome",
+      "refined_hypothesis": "Invasive bacterial rhinosinusitis with orbital apex syndrome",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Ewing’s sarcoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Ewing’s sarcoma?",
+          "why": "The nearest published precedent (case_report) resolved to Ewing’s sarcoma at a retrieval score of 0.28."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Ewing’s sarcoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Ewing’s sarcoma."
+        ]
+      }
+    },
+    {
+      "case_id": 30,
+      "truth": "D",
+      "base": {
+        "letter": "B",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Ciliary body nevus",
+      "refined_hypothesis": "Nevocytic ciliary body nevus with extrascleral extension",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'SmallCellNeuroendocrineCarcinoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude SmallCellNeuroendocrineCarcinoma?",
+          "why": "The nearest published precedent (case_report) resolved to SmallCellNeuroendocrineCarcinoma at a retrieval score of 0.36."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for SmallCellNeuroendocrineCarcinoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for SmallCellNeuroendocrineCarcinoma."
+        ]
+      }
+    },
+    {
+      "case_id": 31,
+      "truth": "C",
+      "base": {
+        "letter": "B",
+        "correct": false
+      },
+      "house": {
+        "letter": "C",
+        "correct": true
+      },
+      "obvious_hypothesis": "Chronic dermatophytosis (Tinea) due to Trichophyton rubrum",
+      "refined_hypothesis": "Extensive dermatophytosis due to autosomal recessive CARD9 deficiency (homozygous Q289X mutation)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Dyshidrosiform bullous pemphigoid', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Dyshidrosiform bullous pemphigoid?",
+          "why": "The nearest published precedent (case_report) resolved to Dyshidrosiform bullous pemphigoid at a retrieval score of 0.21."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Dyshidrosiform bullous pemphigoid before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Dyshidrosiform bullous pemphigoid."
+        ]
+      }
+    },
+    {
+      "case_id": 32,
+      "truth": "B",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": true
+      },
+      "obvious_hypothesis": "Granulomatous vasculitis",
+      "refined_hypothesis": "Extrafacial granuloma faciale",
+      "contradictions": [],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "What is the full symptom timeline, and what changed before onset?",
+          "why": "No precedent was similar enough to name a cause; the timeline is the cheapest way to separate the plausible hypotheses."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "No precedent is close enough to justify a targeted test yet."
+        ]
+      }
+    },
+    {
+      "case_id": 33,
+      "truth": "B",
+      "base": {
+        "letter": "C",
+        "correct": false
+      },
+      "house": {
+        "letter": "A",
+        "correct": false
+      },
+      "obvious_hypothesis": "Cardiac metastasis from lung cancer (intracardiac mass)",
+      "refined_hypothesis": "Acute coronary syndrome (non-ST-elevation or ST-elevation myocardial infarction)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Myocardial infarction with nonobstructive coronary arteries', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Myocardial infarction with nonobstructive coronary arteries?",
+          "why": "The nearest published precedent (case_report) resolved to Myocardial infarction with nonobstructive coronary arteries at a retrieval score of 0.30."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Myocardial infarction with nonobstructive coronary arteries before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Myocardial infarction with nonobstructive coronary arteries."
+        ]
+      }
+    },
+    {
+      "case_id": 34,
+      "truth": "B",
+      "base": {
+        "letter": "C",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": true
+      },
+      "obvious_hypothesis": "Polypharmacy-related delirium",
+      "refined_hypothesis": "Toxic encephalopathy due to systemic absorption of topical ketamine-amitriptyline-lidocaine compound",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Ehrlichia chaffeensis', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Ehrlichia chaffeensis?",
+          "why": "The nearest published precedent (case_report) resolved to Ehrlichia chaffeensis at a retrieval score of 0.19."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Ehrlichia chaffeensis before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Ehrlichia chaffeensis."
+        ]
+      }
+    },
+    {
+      "case_id": 35,
+      "truth": "D",
+      "base": {
+        "letter": "C",
+        "correct": false
+      },
+      "house": {
+        "letter": "C",
+        "correct": false
+      },
+      "obvious_hypothesis": "Left ventricular hypertrophy with repolarization changes",
+      "refined_hypothesis": "Left ventricular hypertrophy with repolarization changes",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Dual AV nodal response', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Dual AV nodal response?",
+          "why": "The nearest published precedent (case_report) resolved to Dual AV nodal response at a retrieval score of 0.28."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Dual AV nodal response before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Dual AV nodal response."
+        ]
+      }
+    },
+    {
+      "case_id": 36,
+      "truth": "B",
+      "base": {
+        "letter": "C",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Cutaneous cryptococcal infection with systemic dissemination",
+      "refined_hypothesis": "Deep Fungal Infection (e.g., Sporotrichosis)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Blastic plasmacytoid dendritic cell neoplasm', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Blastic plasmacytoid dendritic cell neoplasm?",
+          "why": "The nearest published precedent (case_report) resolved to Blastic plasmacytoid dendritic cell neoplasm at a retrieval score of 0.24."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Blastic plasmacytoid dendritic cell neoplasm before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Blastic plasmacytoid dendritic cell neoplasm."
+        ]
+      }
+    },
+    {
+      "case_id": 37,
+      "truth": "B",
+      "base": {
+        "letter": "D",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Post-transplant lymphoproliferative disorder (plasmacytic variant)",
+      "refined_hypothesis": "Post-transplant lymphoproliferative disorder (plasmacytic variant)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'eosinophilic cellulitis', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude eosinophilic cellulitis?",
+          "why": "The nearest published precedent (case_report) resolved to eosinophilic cellulitis at a retrieval score of 0.19."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for eosinophilic cellulitis before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for eosinophilic cellulitis."
+        ]
+      }
+    },
+    {
+      "case_id": 38,
+      "truth": "A",
+      "base": {
+        "letter": "C",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": false
+      },
+      "obvious_hypothesis": "Punctate palmoplantar keratoderma",
+      "refined_hypothesis": "Porokeratotic adnexal ostial nevus",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Darier disease', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Darier disease?",
+          "why": "The nearest published precedent (case_report) resolved to Darier disease at a retrieval score of 0.25."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Darier disease before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Darier disease."
+        ]
+      }
+    },
+    {
+      "case_id": 39,
+      "truth": "B",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": true
+      },
+      "obvious_hypothesis": "Crohn’s disease (cutaneous manifestation)",
+      "refined_hypothesis": "Metastatic Crohn disease",
+      "contradictions": [],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "What is the full symptom timeline, and what changed before onset?",
+          "why": "No precedent was similar enough to name a cause; the timeline is the cheapest way to separate the plausible hypotheses."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "No precedent is close enough to justify a targeted test yet."
+        ]
+      }
+    },
+    {
+      "case_id": 40,
+      "truth": "D",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Squamous cell carcinoma, clear cell variant",
+      "refined_hypothesis": "Invasive squamous cell carcinoma arising in a seborrheic keratosis of the eyelid",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'mucoepidermoid carcinoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude mucoepidermoid carcinoma?",
+          "why": "The nearest published precedent (case_report) resolved to mucoepidermoid carcinoma at a retrieval score of 0.22."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for mucoepidermoid carcinoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for mucoepidermoid carcinoma."
+        ]
+      }
+    },
+    {
+      "case_id": 41,
+      "truth": "D",
+      "base": {
+        "letter": "C",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Catheter-induced Tricuspid Valve Irritation/Arrhythmia",
+      "refined_hypothesis": "Position-dependent ventricular tachycardia induced by displaced PICC line",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'sarcoidosis', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude sarcoidosis?",
+          "why": "The nearest published precedent (case_report) resolved to sarcoidosis at a retrieval score of 0.20."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for sarcoidosis before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for sarcoidosis."
+        ]
+      }
+    },
+    {
+      "case_id": 42,
+      "truth": "C",
+      "base": {
+        "letter": "D",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": false
+      },
+      "obvious_hypothesis": "Granulomatous hypersensitivity reaction (foreign-body/sarcoidal) to tattoo pigment",
+      "refined_hypothesis": "Pseudolymphoma",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Dermatofibroma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Dermatofibroma?",
+          "why": "The nearest published precedent (case_report) resolved to Dermatofibroma at a retrieval score of 0.22."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Dermatofibroma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Dermatofibroma."
+        ]
+      }
+    },
+    {
+      "case_id": 43,
+      "truth": "A",
+      "base": {
+        "letter": "C",
+        "correct": false
+      },
+      "house": {
+        "letter": "A",
+        "correct": true
+      },
+      "obvious_hypothesis": "Ventricular tachycardia",
+      "refined_hypothesis": "Left posterior fascicular ventricular tachycardia (LPF-VT) associated with anti-ERBB2 therapy",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Dual AV nodal response', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Dual AV nodal response?",
+          "why": "The nearest published precedent (case_report) resolved to Dual AV nodal response at a retrieval score of 0.27."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Dual AV nodal response before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Dual AV nodal response."
+        ]
+      }
+    },
+    {
+      "case_id": 44,
+      "truth": "C",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": false
+      },
+      "obvious_hypothesis": "Disseminated enterovirus infection with bullous lesions",
+      "refined_hypothesis": "Enterovirus-associated vesiculobullous eruption",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'eczema coxsackium', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude eczema coxsackium?",
+          "why": "The nearest published precedent (case_report) resolved to eczema coxsackium at a retrieval score of 0.26."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for eczema coxsackium before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for eczema coxsackium."
+        ]
+      }
+    },
+    {
+      "case_id": 45,
+      "truth": "A",
+      "base": {
+        "letter": "C",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": false
+      },
+      "obvious_hypothesis": "Drug-induced cutaneous eruption with myositis",
+      "refined_hypothesis": "Dermatomyositis",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'bullous dermatomyositis', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude bullous dermatomyositis?",
+          "why": "The nearest published precedent (case_report) resolved to bullous dermatomyositis at a retrieval score of 0.22."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for bullous dermatomyositis before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for bullous dermatomyositis."
+        ]
+      }
+    },
+    {
+      "case_id": 46,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "B",
+        "correct": false
+      },
+      "obvious_hypothesis": "Eosinophilic angiocentric sclerosis related to IgG4 with isolated eyelid involvement",
+      "refined_hypothesis": "IgG4-related disease",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Tumefactive fibroinflammatory lesion', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Tumefactive fibroinflammatory lesion?",
+          "why": "The nearest published precedent (case_report) resolved to Tumefactive fibroinflammatory lesion at a retrieval score of 0.45."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Tumefactive fibroinflammatory lesion before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Tumefactive fibroinflammatory lesion."
+        ]
+      }
+    },
+    {
+      "case_id": 47,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "A",
+        "correct": true
+      },
+      "obvious_hypothesis": "Isorhythmic atrioventricular dissociation (AVD) with atrial ectopic rhythm and junctional rhythm",
+      "refined_hypothesis": "Isorhythmic atrioventricular dissociation (AVD) with atrial ectopic rhythm and junctional rhythm",
+      "contradictions": [],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "What is the full symptom timeline, and what changed before onset?",
+          "why": "No precedent was similar enough to name a cause; the timeline is the cheapest way to separate the plausible hypotheses."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "No precedent is close enough to justify a targeted test yet."
+        ]
+      }
+    },
+    {
+      "case_id": 48,
+      "truth": "B",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "A",
+        "correct": false
+      },
+      "obvious_hypothesis": "Borderline Lepromatous Leprosy",
+      "refined_hypothesis": "Borderline Lepromatous Leprosy",
+      "contradictions": [],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "What is the full symptom timeline, and what changed before onset?",
+          "why": "No precedent was similar enough to name a cause; the timeline is the cheapest way to separate the plausible hypotheses."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "No precedent is close enough to justify a targeted test yet."
+        ]
+      }
+    },
+    {
+      "case_id": 49,
+      "truth": "B",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "C",
+        "correct": false
+      },
+      "obvious_hypothesis": "Cerebral Contusion",
+      "refined_hypothesis": "Diffuse Axonal Injury",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'hibernoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude hibernoma?",
+          "why": "The nearest published precedent (case_report) resolved to hibernoma at a retrieval score of 0.20."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for hibernoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for hibernoma."
+        ]
+      }
+    },
+    {
+      "case_id": 50,
+      "truth": "B",
+      "base": {
+        "letter": "B",
+        "correct": true
+      },
+      "house": {
+        "letter": "A",
+        "correct": false
+      },
+      "obvious_hypothesis": "Inverse psoriasiform eruption with secondary impetiginization",
+      "refined_hypothesis": "Immune checkpoint inhibitor–induced psoriasiform dermatitis",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Extramammary Paget disease', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Extramammary Paget disease?",
+          "why": "The nearest published precedent (case_report) resolved to Extramammary Paget disease at a retrieval score of 0.20."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Extramammary Paget disease before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Extramammary Paget disease."
+        ]
+      }
+    },
+    {
+      "case_id": 51,
+      "truth": "B",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "A",
+        "correct": false
+      },
+      "obvious_hypothesis": "Ventricular tachycardia",
+      "refined_hypothesis": "Ventricular tachycardia",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'endomyocardial fibrosis', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude endomyocardial fibrosis?",
+          "why": "The nearest published precedent (case_report) resolved to endomyocardial fibrosis at a retrieval score of 0.27."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for endomyocardial fibrosis before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for endomyocardial fibrosis."
+        ]
+      }
+    },
+    {
+      "case_id": 52,
+      "truth": "B",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "B",
+        "correct": true
+      },
+      "obvious_hypothesis": "Non-Langerhans cell histiocytosis",
+      "refined_hypothesis": "Progressive mucinous histiocytosis (PMH)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Xanthoma disseminatum', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Xanthoma disseminatum?",
+          "why": "The nearest published precedent (case_report) resolved to Xanthoma disseminatum at a retrieval score of 0.19."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Xanthoma disseminatum before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Xanthoma disseminatum."
+        ]
+      }
+    },
+    {
+      "case_id": 53,
+      "truth": "A",
+      "base": {
+        "letter": "B",
+        "correct": false
+      },
+      "house": {
+        "letter": "A",
+        "correct": true
+      },
+      "obvious_hypothesis": "Neuronal intranuclear inclusion disease (NIID)",
+      "refined_hypothesis": "Juvenile-onset neuronal intranuclear inclusion disease (NIID)",
+      "contradictions": [],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "What is the full symptom timeline, and what changed before onset?",
+          "why": "No precedent was similar enough to name a cause; the timeline is the cheapest way to separate the plausible hypotheses."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "No precedent is close enough to justify a targeted test yet."
+        ]
+      }
+    },
+    {
+      "case_id": 54,
+      "truth": "C",
+      "base": {
+        "letter": "B",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Lymphocytic vasculitis",
+      "refined_hypothesis": "Cutaneous small vessel vasculitis",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Amyloidosis cutis dyschromica', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Amyloidosis cutis dyschromica?",
+          "why": "The nearest published precedent (case_report) resolved to Amyloidosis cutis dyschromica at a retrieval score of 0.20."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Amyloidosis cutis dyschromica before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Amyloidosis cutis dyschromica."
+        ]
+      }
+    },
+    {
+      "case_id": 55,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "C",
+        "correct": false
+      },
+      "obvious_hypothesis": "Infranodal second-degree type 1 AV block",
+      "refined_hypothesis": "Ischemic heart disease affecting AV conduction",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'atrioventricular junctional tachycardia with exit block', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude atrioventricular junctional tachycardia with exit block?",
+          "why": "The nearest published precedent (case_report) resolved to atrioventricular junctional tachycardia with exit block at a retrieval score of 0.32."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for atrioventricular junctional tachycardia with exit block before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for atrioventricular junctional tachycardia with exit block."
+        ]
+      }
+    },
+    {
+      "case_id": 56,
+      "truth": "C",
+      "base": {
+        "letter": "B",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Arnold’s nerve reflex cough",
+      "refined_hypothesis": "Arnold nerve reflex (cough due to auricular branch vagus nerve irritation)",
+      "contradictions": [],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "What is the full symptom timeline, and what changed before onset?",
+          "why": "No precedent was similar enough to name a cause; the timeline is the cheapest way to separate the plausible hypotheses."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "No precedent is close enough to justify a targeted test yet."
+        ]
+      }
+    },
+    {
+      "case_id": 57,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "A",
+        "correct": true
+      },
+      "obvious_hypothesis": "Eosinophilic annular erythema (EAE)",
+      "refined_hypothesis": "Eosinophilic annular erythema (EAE)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'hibernoma', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude hibernoma?",
+          "why": "The nearest published precedent (case_report) resolved to hibernoma at a retrieval score of 0.22."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for hibernoma before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for hibernoma."
+        ]
+      }
+    },
+    {
+      "case_id": 58,
+      "truth": "A",
+      "base": {
+        "letter": "A",
+        "correct": true
+      },
+      "house": {
+        "letter": "C",
+        "correct": false
+      },
+      "obvious_hypothesis": "Atrial flutter with 1:1 conduction",
+      "refined_hypothesis": "Supraventricular Tachycardia (SVT)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'tachycardiomyopathy', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude tachycardiomyopathy?",
+          "why": "The nearest published precedent (case_report) resolved to tachycardiomyopathy at a retrieval score of 0.32."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for tachycardiomyopathy before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for tachycardiomyopathy."
+        ]
+      }
+    },
+    {
+      "case_id": 59,
+      "truth": "B",
+      "base": {
+        "letter": "A",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": false
+      },
+      "obvious_hypothesis": "Uveitic cystoid macular edema",
+      "refined_hypothesis": "Idiopathic uveitis with cystoid macular edema",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'Peripapillary pachychoroid syndrome', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude Peripapillary pachychoroid syndrome?",
+          "why": "The nearest published precedent (case_report) resolved to Peripapillary pachychoroid syndrome at a retrieval score of 0.43."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for Peripapillary pachychoroid syndrome before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for Peripapillary pachychoroid syndrome."
+        ]
+      }
+    },
+    {
+      "case_id": 60,
+      "truth": "D",
+      "base": {
+        "letter": "B",
+        "correct": false
+      },
+      "house": {
+        "letter": "D",
+        "correct": true
+      },
+      "obvious_hypothesis": "Sinus venosus atrial septal defect",
+      "refined_hypothesis": "Ostium secundum atrial septal defect (OS-ASD)",
+      "contradictions": [
+        "The closest published precedent (case_report) resolved to 'ilioiliac arteriovenous fistula', which differs from the surface reading."
+      ],
+      "hidden_triggers": [],
+      "questions_for_doctor": [
+        {
+          "question": "Which objective findings would confirm or exclude ilioiliac arteriovenous fistula?",
+          "why": "The nearest published precedent (case_report) resolved to ilioiliac arteriovenous fistula at a retrieval score of 0.30."
+        },
+        {
+          "question": "Are there occupational, dietary or travel exposures not yet recorded?",
+          "why": "Hidden exposures are a common source of presentations that look like a common disease but do not respond to its treatment."
+        }
+      ],
+      "plan": {
+        "immediate_actions": [
+          "Document the full symptom timeline against every exposure.",
+          "Request the objective findings that separate the top differentials.",
+          "Test specifically for ilioiliac arteriovenous fistula before treating empirically."
+        ],
+        "risks": [
+          "The history may be incomplete; anchored reasoning can miss exposures."
+        ],
+        "prognosis": "Depends on how early the true cause is identified.",
+        "falsifiers": [
+          "A confirmed alternative cause on objective testing.",
+          "Negative workup for ilioiliac arteriovenous fistula."
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "obvious_hypothesis": {
+    "diagnosis": "Irritable bowel syndrome (IBS)",
+    "why_convincing": "Kŕčovité bolesti brucha a zápcha sú klasické funkčné črevné ťažkosti; headache a irritability sa ľahko pripíšu stresu a neprítomnosť horúčky zvádza k benignému gastrointestinálnemu ochoreniu. Je to najjednoduchšie vysvetlenie prvých štyroch symptómov."
+  },
+  "contradictions": [
+    "Bilaterálna slabosť zápästí je objektívny neurologický deficit; IBS ani stresová reakcia ju nevysvetľujú.",
+    "Nové črevné ťažkosti trvajú len tri týždne, čo je krátke na typické diagnostické kritériá pre IBS.",
+    "Suché brúsenie starej farby v byte z 1930s je konkrétna environmentálna expozícia, ktorú funkčná diagnóza ignoruje.",
+    "Headache, irritability, abdominálny colic a zápcha spolu tvoria skôr toxicko-metabolický alebo neurogenný pattern než jednoduchú dyspepsiu.",
+    "Neprítomnosť horúčky nevylučuje organickú príčinu a zároveň nepodporuje infekčnú gastroenteritídu."
+  ],
+  "hidden_triggers": [
+    {
+      "trigger": "Olovnatý prach z dry-sanding starej farby v byte z 1930s",
+      "evidence": "dry-sanding paint in a 1930s apartment",
+      "source": "patient_record"
+    },
+    {
+      "trigger": "Neznáme lieky alebo doplnky, napríklad opioidy, anticholinergiká alebo tradičné prípravky s ťažkými kovmi",
+      "evidence": "medication_list nebol v poskytnutom vstupe uvedený",
+      "source": "medication_list"
+    }
+  ],
+  "refined_hypothesis": {
+    "diagnosis": "Lead poisoning (saturnizmus) s early lead neuropathy",
+    "confidence": "medium",
+    "unifying_explanation": "Inhalácia alebo ingestia olovnatého prachu z brúsenej starej farby môže inhibovať ALAD a ferrochelatázu a spôsobiť abdominálny colic, zápchu, headache a irritability; postihnutie periférnych motorických nervov vysvetľuje bilaterálnu slabosť zápästí až wrist drop. Neprítomnosť horúčky je v súlade s toxickou etiológiou.",
+    "remaining_differential": [
+      "Acute intermittent porphyria",
+      "Organophosphate poisoning",
+      "Arsenic alebo thallium poisoning",
+      "Guillain-Barré syndrome",
+      "Bilaterálny carpal tunnel syndrome",
+      "Cervikálna radikulopatia alebo myelopatia",
+      "Hypothyroidism",
+      "Hypercalcemia",
+      "Diabetes mellitus s neuropatiou",
+      "Liekom indukovaná zápcha alebo neuropatia",
+      "Alcohol-related neuropathy"
+    ]
+  },
+  "questions_for_doctor": [
+    {
+      "question": "Aká je venózna blood lead level (BLL) a zinc protoporphyrin?",
+      "why": "Ide o najpriamejšie potvrdenie alebo vylúčenie lead poisoning."
+    },
+    {
+      "question": "Aké sú detaily expozície: pracovné a hobby aktivity, renovácia, brúsenie starých farieb, batérie, spájkovanie, keramika, strelnica, importované lieky či kozmetika, pica? Sú exponovaní aj rodinní príslušníci?",
+      "why": "Určí zdroj olova a riziko pre ďalšie osoby; pri 1930s byte je dôležitý prach a zvyšky farby."
+    },
+    {
+      "question": "Má anémiu, basophilic stippling v periférnom nátere, Burton line na ďasnách, hypertenziu, renálnu dysfunkciu alebo radiopaque materiál na abdominal X-ray?",
+      "why": "Tieto nálezy podporujú lead poisoning a pomôžu odlíšiť ho od iných príčin."
+    },
+    {
+      "question": "Aký je presný neurologický nález: bilaterálna wrist extensor weakness/wrist drop, senzitivita, reflexy a nález na EMG/NCS?",
+      "why": "Spresní, či ide o lead neuropathy, carpal tunnel syndrome, radikulopatiu alebo inú polyneuropatiu."
+    },
+    {
+      "question": "Užíva opioidy, anticholinergiká, doplnky alebo tradičné lieky?",
+      "why": "Lieky môžu vysvetliť zápchu alebo neuropatiu a sú dôležité pri diferenciálnej diagnostike."
+    },
+    {
+      "question": "Má tmavý moč, autonómne príznaky, kožné zmeny alebo rodinnú anamnézu porfýrie?",
+      "why": "Pomôže vylúčiť acute intermittent porphyria, ktorá môže napodobniť abdominálne a neurologické symptómy."
+    }
+  ],
+  "plan": {
+    "immediate_actions": [
+      "Okamžite prerušiť expozíciu: zastaviť dry-sanding, opustiť priestor, zabezpečiť vetranie a mokré čistenie alebo HEPA odsávanie; nechať vyšetriť aj ostatných obyvateľov.",
+      "Odobrať venóznu blood lead level (BLL) a zinc protoporphyrin; doplniť CBC s periférnym náterom, serum creatinine/eGFR, urinalysis a meranie krvného tlaku.",
+      "Pri vysokom BLL alebo výraznej klinike kontaktovať toxikológa alebo centrum pre otravy; zvážiť chelation s CaNa2EDTA alebo DMSA/succimer podľa hodnôt BLL a klinického stavu.",
+      "Vyšetriť neurológ: bilaterálna wrist extensor weakness/wrist drop, senzitivita, reflexy a EMG/NCS.",
+      "Podľa kontextu vylúčiť acute intermittent porphyria (urine porphobilinogen, delta-ALA) a organophosphate poisoning (cholinesterase)."
+    ],
+    "risks": [
+      "Pokračujúca expozícia olovu môže viesť k lead encephalopathy, trvalej neuropatii, anémii, renálnemu poškodeniu a hypertenzii.",
+      "Chelation môže spôsobiť nephrotoxicity, hepatotoxicity, redistribúciu olova a depleciu esenciálnych kovov; nemá sa podávať naslepo bez potvrdenia.",
+      "Ak sa symptómy mylne pripíšu IBS, môže sa oddialiť diagnostika a liečba."
+    ],
+    "prognosis": "Pri včasnom prerušení expozície a správnej liečbe je prognóza zvyčajne dobrá; gastrointestinálne a centrálne príznaky môžu ustúpiť rýchlo, periférna neuropatia sa môže zlepšovať týždne až mesiace, ale reziduálna slabosť je možná. Riziko trvalého poškodenia je vyššie pri vysokých hladinách olova a encefalopatii.",
+    "falsifiers": [
+      "Normálna venózna BLL pri správnom odbere a bez recentnej expozície robí lead poisoning menej pravdepodobným.",
+      "Pozitívny urine porphobilinogen alebo delta-ALA s nízkym BLL podporí acute intermittent porphyria.",
+      "Nízka cholinesteráza a cholinergné známky podporia organophosphate poisoning.",
+      "EMG/NCS typické pre demyelinizačnú polyneuropatiu, napríklad Guillain-Barré syndrome, alebo izolovaný bilaterálny carpal tunnel syndrome zmenia diagnózu.",
+      "Iná potvrdená príčina abdominálneho colicu, zápchy a neurologického deficitu, ktorá vysvetlí všetky nálezy bez olova, falsifikuje túto hypotézu."
+    ]
+  },
+  "insufficient_information": false
+}
