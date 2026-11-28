@@ -221,3 +221,42 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# Dr.House: veľké surové a odvodené dátové súbory zostávajú mimo Git (LFS/disk)
+# Malé vzorky na ukážku a pre testy sú zámerne sledované:
+#   data/dr_house_sample.jsonl, data/dr_house_sample.csv
+# ---------------------------------------------------------------------------
+# Vygenerované datasety (train/val sú veľké -> negenerujeme ich do repa)
+data/dr_house_train.jsonl
+data/dr_house_train.parquet
+data/dr_house_val.jsonl
+data/dr_house_val.parquet
+# Syntetické medzivýstupy a pracovné adresáre
+data/synthetic/
+data/interim/
+data/processed/
+# Ostatné veľké surové datasety v data/ (train.csv, *.parquet, ...)
+data/ddxplus/
+data/augmented-clinical-notes/
+data/medcasereasoning/
+data/diagnosisarena/
+data/medical_medicine_dataset/
+data/MedText/
+# Ďalšie veľké binárne formáty (len v data/, nechávame priestor pre test fixtures inde)
+data/**/*.parquet
+data/**/*.arrow
+data/**/*.feather
+data/**/*.sqlite
+data/**/*.db
+
+# Výstupy tréningu/evaluácie (metriky, predikcie, reporty) - lokálne, nie v Gite
+runs/
+
+# Malé vzorky chceme v Gite napriek pravidlám vyššie
+!data/dr_house_sample.jsonl
+!data/dr_house_sample.csv
+
+# Veľké splity (train/val) ostávajú lokálne - generuje ich build_dr_house_dataset.py
+data/dr_house_train.csv
+data/dr_house_val.csv
