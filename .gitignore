@@ -221,3 +221,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# -----------------------------------------------------------------------
+# Dr. House project (Hackathon 2026 - Telekom SK Kosice)
+# -----------------------------------------------------------------------
+# Raw/processed datasets are far too large for Git (ddxplus/train.csv alone
+# is ~670 MB, medcasereasoning ~400 MB). Fetch them instead:
+#   python scripts/download_data.py
+# Keep tracked: the tiny committed sample, per-dataset READMEs and the
+# .gitattributes files that define the original LFS patterns.
+data/**
+!data/**/
+!data/dr_house_sample.jsonl
+!data/**/README.md
+!data/**/.gitattributes
+
+# Trained model artifacts (loaded by app.py)
+*.joblib
+*.pkl
