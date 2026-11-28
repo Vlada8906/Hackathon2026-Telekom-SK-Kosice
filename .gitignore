@@ -221,3 +221,33 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---------------------------------------------------------------------------
+# Dr. House generated datasets
+# ---------------------------------------------------------------------------
+# Large artefacts written by src/build_dr_house_dataset.py.  They are fully
+# reproducible from the tracked raw corpora:
+#   uv run --no-project --with pandas --with pyarrow python src/build_dr_house_dataset.py
+# so they are not committed.
+data/dr_house_train.jsonl
+data/dr_house_val.jsonl
+data/dr_house_test.jsonl
+data/dr_house_reference.jsonl
+data/dr_house_dataset_stats.json
+
+# The demo sample is small, fully synthetic and non-identifiable, so it stays
+# committable for reviewers and for the frontend demo.
+!data/dr_house_sample.jsonl
+
+# ---------------------------------------------------------------------------
+# Raw dataset download residue
+# ---------------------------------------------------------------------------
+# The raw corpora are already tracked file by file.  These rules only cover
+# Hugging Face snapshot caches and archive dumps, which must never be committed.
+data/*/.cache/
+data/*/.cache/huggingface/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
