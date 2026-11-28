@@ -1,0 +1,57 @@
+[
+  {
+    "Id-pacienta": "PAC-001",
+    "Meno-Priezvisko": "Martin Kováč",
+    "Symptomy": "Pretrvávajúca tachykardia (pulz 112/min), rozmazané videnie, kŕče v bruchu a silná únava posledných 5 dní.",
+    "Zivot pacienta za posledny tyzden": "Posledných 10 dní brúsil a odstraňoval starú odlupujúcu sa farbu v nevetranom byte pred rokom 1970 bez respirátora.",
+    "Pricina problemu pacienta": "Akútna až subakútna otrava olovom z vdychovania prachu zo starej olovnatej farby pri rekonštrukcii bytu.",
+    "Hlavna pricina problemu identifikovaneho AI": "Acute-on-subacute heavy-metal (lead) toxicity from inhaling old lead-based paint dust during home renovation",
+    "Diagnoza": "Viral myocarditis or primary supraventricular arrhythmia",
+    "Ponuka liekov": "Tachycardia and blurred vision look like a cardiac or viral issue in isolation, but the weekly environmental history reveals unventilated old-paint stripping. Order venous blood lead level (BLL) and CBC with peripheral smear (basophilic stippling). [Databáza liekov: Carvedilol (indikácia: Hypertension, Heart failure; známe nežiaduce účinky: Fatigue, Low blood pressure, Slow heart rate)]",
+    "Chronicke ochorenie, ak existuje": "Žiadne"
+  },
+  {
+    "Id-pacienta": "PAC-002",
+    "Meno-Priezvisko": "Lucia Horváthová",
+    "Symptomy": "Bolesť hrdla, suchý kašeľ, pulzujúca bolesť hlavy a celková slabosť od rána.",
+    "Zivot pacienta za posledny tyzden": "Do 3:00 ráno vypila 7+ alkoholických drinkov v hlučnom bare, kričala cez hudbu, spala 3,5 hodiny a nepila takmer žiadnu vodu.",
+    "Pricina problemu pacienta": "Ťažká dehydratácia, akútna spánková deprivácia, alkoholom vyvolaná bolesť hlavy a mechanické presilenie hlasiviek.",
+    "Hlavna pricina problemu identifikovaneho AI": "Severe dehydration, acute sleep deprivation, alcohol-induced headache, and mechanical vocal-cord strain",
+    "Diagnoza": "Streptococcal pharyngitis or acute viral URI",
+    "Ponuka liekov": "Prescribing antibiotics for presumed strep is the false-positive trap. The lifestyle timeline fully explains mucosal dryness, vocal strain, and dehydration headache. Oral rehydration, voice rest, reassess only if fever develops. [Databáza liekov: Fluticasone (indikácia: Asthma, Allergic rhinitis; známe nežiaduce účinky: Sore throat, Nasal irritation, Headache)]",
+    "Chronicke ochorenie, ak existuje": "Žiadne"
+  },
+  {
+    "Id-pacienta": "PAC-003",
+    "Meno-Priezvisko": "Jozef Varga",
+    "Symptomy": "Závraty pri postavení sa, svalová slabosť a občasná zmätenosť.",
+    "Zivot pacienta za posledny tyzden": "Začal prísnu nízkosacharidovú diétu a intenzívne saunovanie, pričom pravidelne užíva lieky na tlak.",
+    "Pricina problemu pacienta": "Liekom zosilnená deplécia objemu a hyponatriémia/hypokaliémia z kombinácie tiazidového diuretika (hydrochlorotiazid) a dehydratácie v saune.",
+    "Hlavna pricina problemu identifikovaneho AI": "Medication-amplified volume depletion and hyponatremia/hypokalemia from thiazide diuretic + sauna dehydration",
+    "Diagnoza": "Transient ischemic attack (TIA) or early neurodegenerative decline",
+    "Ponuka liekov": "Check orthostatic vitals and a basic metabolic panel (Na+, K+, creatinine) before escalating to an expensive neuro workup. [Databáza liekov: Clonidine (indikácia: Opioid withdrawal, Hypertension; známe nežiaduce účinky: Drowsiness, Dry mouth, Low blood pressure)]",
+    "Chronicke ochorenie, ak existuje": "Arteriálna hypertenzia (liečená hydrochlorotiazidom a lisinoprilom)"
+  },
+  {
+    "Id-pacienta": "PAC-004",
+    "Meno-Priezvisko": "Tomáš Baláž",
+    "Symptomy": "Búšenie srdca, tras rúk, nespavosť a tlak na hrudi posledné 4 dni.",
+    "Zivot pacienta za posledny tyzden": "Hackathon týždeň: 4 energetické nápoje denne (~650 mg kofeínu), voľnopredajné tablety na nádchu s pseudoefedrínom a 4 hodiny spánku denne.",
+    "Pricina problemu pacienta": "Sympatomimetické preťaženie z kombinácie vysokých dávok kofeínu, voľnopredajného pseudoefedrínu a spánkového deficitu.",
+    "Hlavna pricina problemu identifikovaneho AI": "Sympathomimetic overload from stacking high-dose caffeine with OTC pseudoephedrine and sleep deprivation",
+    "Diagnoza": "Generalized anxiety disorder / panic attacks or hyperthyroidism",
+    "Ponuka liekov": "Combined alpha/beta adrenergic stimulation mimics panic disorder and thyrotoxicosis. Stop the decongestant and caffeine, check ECG to rule out arrhythmia, reassess in 48 hours. [Databáza liekov: Clonidine (indikácia: Opioid withdrawal, Hypertension; známe nežiaduce účinky: Drowsiness, Dry mouth, Low blood pressure)]",
+    "Chronicke ochorenie, ak existuje": "Arteriálna hypertenzia"
+  },
+  {
+    "Id-pacienta": "PAC-005",
+    "Meno-Priezvisko": "Elena Kováčiková",
+    "Symptomy": "3 týždne pretrvávajúci suchý nočný kašeľ bez teploty, nereagujúci na dve antibiotické liečby.",
+    "Zivot pacienta za posledny tyzden": "Pred 6 týždňami jej bol nasadený nový liek na krvný tlak; kašeľ sa zhoršuje v ľahu.",
+    "Pricina problemu pacienta": "Suchý kašeľ vyvolaný ACE inhibítorom (lisinopril) – bradykinínom sprostredkované dráždenie dýchacích ciest.",
+    "Hlavna pricina problemu identifikovaneho AI": "ACE-inhibitor (lisinopril) induced dry cough - bradykinin-mediated airway irritation",
+    "Diagnoza": "Post-viral bronchitis or new-onset cough-variant asthma",
+    "Ponuka liekov": "Stop the ARB/ACE-i trial: switch lisinopril to an ARB or another class and recheck in 2 weeks before any asthma workup. Bronchoscopy/CT would be the expensive wrong turn. [Databáza liekov: Clonidine (indikácia: Opioid withdrawal, Hypertension; známe nežiaduce účinky: Drowsiness, Dry mouth, Low blood pressure)]",
+    "Chronicke ochorenie, ak existuje": "Arteriálna hypertenzia (užíva ACE inhibítor / lisinopril)"
+  }
+]

@@ -1,0 +1,57 @@
+[
+  {
+    "Id-pacienta": "PAC-001",
+    "Meno-Priezvisko": "Martin Kováč",
+    "Symptomy": "Pretrvávajúca tachykardia (pulz 112/min), rozmazané videnie, kŕče v bruchu a silná únava posledných 5 dní.",
+    "Zivot pacienta za posledny tyzden": "Posledných 10 dní brúsil a odstraňoval starú odlupujúcu sa farbu v nevetranom byte pred rokom 1970 bez respirátora.",
+    "Pricina problemu pacienta": "Akútna až subakútna otrava olovom z vdychovania prachu zo starej olovnatej farby pri rekonštrukcii bytu.",
+    "Hlavna pricina problemu identifikovaneho AI": "",
+    "Diagnoza": "",
+    "Ponuka liekov": "",
+    "Chronicke ochorenie, ak existuje": ""
+  },
+  {
+    "Id-pacienta": "PAC-002",
+    "Meno-Priezvisko": "Lucia Horváthová",
+    "Symptomy": "Bolesť hrdla, suchý kašeľ, pulzujúca bolesť hlavy a celková slabosť od rána.",
+    "Zivot pacienta za posledny tyzden": "Do 3:00 ráno vypila 7+ alkoholických drinkov v hlučnom bare, kričala cez hudbu, spala 3,5 hodiny a nepila takmer žiadnu vodu.",
+    "Pricina problemu pacienta": "Ťažká dehydratácia, akútna spánková deprivácia, alkoholom vyvolaná bolesť hlavy a mechanické presilenie hlasiviek.",
+    "Hlavna pricina problemu identifikovaneho AI": "",
+    "Diagnoza": "",
+    "Ponuka liekov": "",
+    "Chronicke ochorenie, ak existuje": ""
+  },
+  {
+    "Id-pacienta": "PAC-003",
+    "Meno-Priezvisko": "Jozef Varga",
+    "Symptomy": "Závraty pri postavení sa, svalová slabosť a občasná zmätenosť.",
+    "Zivot pacienta za posledny tyzden": "Začal prísnu nízkosacharidovú diétu a intenzívne saunovanie, pričom pravidelne užíva lieky na tlak.",
+    "Pricina problemu pacienta": "Liekom zosilnená deplécia objemu a hyponatriémia/hypokaliémia z kombinácie tiazidového diuretika (hydrochlorotiazid) a dehydratácie v saune.",
+    "Hlavna pricina problemu identifikovaneho AI": "",
+    "Diagnoza": "",
+    "Ponuka liekov": "",
+    "Chronicke ochorenie, ak existuje": ""
+  },
+  {
+    "Id-pacienta": "PAC-004",
+    "Meno-Priezvisko": "Tomáš Baláž",
+    "Symptomy": "Búšenie srdca, tras rúk, nespavosť a tlak na hrudi posledné 4 dni.",
+    "Zivot pacienta za posledny tyzden": "Hackathon týždeň: 4 energetické nápoje denne (~650 mg kofeínu), voľnopredajné tablety na nádchu s pseudoefedrínom a 4 hodiny spánku denne.",
+    "Pricina problemu pacienta": "Sympatomimetické preťaženie z kombinácie vysokých dávok kofeínu, voľnopredajného pseudoefedrínu a spánkového deficitu.",
+    "Hlavna pricina problemu identifikovaneho AI": "",
+    "Diagnoza": "",
+    "Ponuka liekov": "",
+    "Chronicke ochorenie, ak existuje": ""
+  },
+  {
+    "Id-pacienta": "PAC-005",
+    "Meno-Priezvisko": "Elena Kováčiková",
+    "Symptomy": "3 týždne pretrvávajúci suchý nočný kašeľ bez teploty, nereagujúci na dve antibiotické liečby.",
+    "Zivot pacienta za posledny tyzden": "Pred 6 týždňami jej bol nasadený nový liek na krvný tlak; kašeľ sa zhoršuje v ľahu.",
+    "Pricina problemu pacienta": "Suchý kašeľ vyvolaný ACE inhibítorom (lisinopril) – bradykinínom sprostredkované dráždenie dýchacích ciest.",
+    "Hlavna pricina problemu identifikovaneho AI": "",
+    "Diagnoza": "",
+    "Ponuka liekov": "",
+    "Chronicke ochorenie, ak existuje": ""
+  }
+]
