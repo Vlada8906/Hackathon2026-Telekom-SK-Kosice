@@ -1,0 +1,20 @@
+{
+ "format_version": 1,
+ "files": {
+  ".gitattributes": {
+   "size": 2461,
+   "blob_id": "1ef325f1b111266a6b26e0196871bd78baa8c2f3"
+  },
+  "README.md": {
+   "size": 2842,
+   "blob_id": "c72f1338ec71da355d1a036313fc24503f7ad150"
+  },
+  "data/test-00000-of-00001.parquet": {
+   "size": 866506,
+   "blob_id": "43539cc4b61348928a218a04f82e2c75b0647029",
+   "lfs_sha256": "5a85b513392987e881d8f7ae8d205488579f7d0aa7d7beabfc13b1541c5a6936",
+   "lfs_size": 866506,
+   "xet_hash": "816cb6a68bc669eb684fcb0c28003637e2547169e0ac37e063cdc0a1cd08adbc"
+  }
+ }
+}

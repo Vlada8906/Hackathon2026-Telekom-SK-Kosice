@@ -1,0 +1,3 @@
+{
+  "tests/test_concepts.py::test_negated_smoking_is_not_a_present_risk[Former smoker, quit 10 years ago.]": true
+}

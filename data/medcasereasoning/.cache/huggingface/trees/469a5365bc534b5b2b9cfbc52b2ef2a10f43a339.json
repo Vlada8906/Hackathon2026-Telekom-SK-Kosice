@@ -1,0 +1,48 @@
+{
+ "format_version": 1,
+ "files": {
+  ".gitattributes": {
+   "size": 2585,
+   "blob_id": "4d5001bfcfed8d650c05616a6a5ea7aa5b3fb88f"
+  },
+  "README.md": {
+   "size": 897,
+   "blob_id": "a1b2fe40ba512ea1c5c7c69d18dd4297e418ca13"
+  },
+  "data/test-00000-of-00001.parquet": {
+   "size": 7346727,
+   "blob_id": "2d592c028e5a5240b21c12427882206e9d628b95",
+   "lfs_sha256": "353b33113cd504a870430f59d4149f1cc9e1c5561523ba745031719548b1c643",
+   "lfs_size": 7346727,
+   "xet_hash": "29c137ef793ccceb007353b388ada3e049dca491d6cb58244a93c0c5f5573f01"
+  },
+  "data/train-00000-of-00001.parquet": {
+   "size": 99332305,
+   "blob_id": "1d5a68e5efc72e061e84f5f222429ef5c7654dc0",
+   "lfs_sha256": "12b23b1d652caff931ea53012e8b84c2e74bfd3c6394c4fcdea63afa74158207",
+   "lfs_size": 99332305,
+   "xet_hash": "346aca7e86ecd4aaebc8d370f8332edaad3b2c8a0e9fd079e94752aba47f2061"
+  },
+  "data/val-00000-of-00001.parquet": {
+   "size": 3783083,
+   "blob_id": "27a1039e3a3d04037b79879b0707f10694456a4f",
+   "lfs_sha256": "442a60139b8b8d0526690ce3773c47c654e19a979cb95e76750eabc0e0e53b4d",
+   "lfs_size": 3783083,
+   "xet_hash": "4d6383bcfa3592188ec13312898c8a645e4192286a46284d3aaa893433e4ca13"
+  },
+  "medcasereasoning_core.csv": {
+   "size": 205157823,
+   "blob_id": "3cb2624d69d119af1629e33251fa64447698081c",
+   "lfs_sha256": "887274683b81d81f48f335ff0f87d56dac6ed8ea09b4bb5aa2b3979f5a1a88b8",
+   "lfs_size": 205157823,
+   "xet_hash": "8d15da5b21971f040f27aeda5d376761f51a5941cabc02c15645e1df7cd7bde7"
+  },
+  "medcasereasoning_core.pqt": {
+   "size": 110087788,
+   "blob_id": "39634dacff7dba697668c449764cc19236bbe4ba",
+   "lfs_sha256": "dc8507d055dd701a7c1eb0681cafb3df85b51264e80a46eb193bed26908bcd34",
+   "lfs_size": 110087788,
+   "xet_hash": "dbbef39398771bede1203e11cdeb4531d1ede84e360e519eb02fca9107c13112"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "format_version": 1,
+ "files": {
+  ".gitattributes": {
+   "size": 2307,
+   "blob_id": "28df5f900b358436f0267334b3e3e9af33f917ba"
+  },
+  "README.md": {
+   "size": 4845,
+   "blob_id": "1ded6179be252675bbf1ed897010e1038f1e954f"
+  },
+  "medtext_2.csv": {
+   "size": 939946,
+   "blob_id": "0e097d9925eca5048f4f28e839da2853900d1018"
+  }
+ }
+}
