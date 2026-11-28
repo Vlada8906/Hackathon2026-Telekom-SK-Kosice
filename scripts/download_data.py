@@ -4,7 +4,9 @@ DATASETS = {
     "aai530-group6/ddxplus": "data/ddxplus",
     "zou-lab/MedCaseReasoning": "data/medcasereasoning",
     "shzyk/DiagnosisArena": "data/diagnosisarena",
-    "Sumitkumar098/Synthetic_Medical_Dataset_v2": "data/synthetic_medical_v2",
+    "AGBonnet/augmented-clinical-notes": "data/augmented-clinical-notes",
+    "darkknight25/medical_medicine_dataset": "data/medical_medicine_dataset",
+    "BI55/MedText": "data/MedText"
 }
 
 for repo_id, folder in DATASETS.items():
