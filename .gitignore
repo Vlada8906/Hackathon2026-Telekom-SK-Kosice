@@ -2,6 +2,8 @@
 __pycache__/
 *.py[codz]
 *$py.class
+.pytest_cahce
+data/scr/srhouse/__pychache__
 
 # C extensions
 *.so
