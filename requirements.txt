@@ -1,0 +1,11 @@
+# Dr. House - runtime requirements
+# The LLM client is OpenAI-compatible, so any provider exposing that API works.
+openai>=1.60
+pandas>=2.2
+pyarrow>=17.0
+python-dotenv>=1.0
+tqdm>=4.66
+rich>=13.9
+
+# development
+pytest>=8.0

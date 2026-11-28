@@ -221,3 +221,16 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Dr. House generated training corpus
+# The full train/val splits are large generated artefacts and stay local.
+# The sample (JSONL + CSV) and the DiagnosisArena eval file are committed, so
+# the row shape and the four hand-written cases stay reviewable in the repo.
+data/dr_house_train.jsonl
+data/dr_house_val.jsonl
+
+# Keep the small artefacts explicitly, in case a broader data/ rule is ever
+# added above: a negation only takes effect after the pattern it overrides.
+!data/dr_house_sample.jsonl
+!data/dr_house_sample.csv
+!data/dr_house_eval.jsonl
