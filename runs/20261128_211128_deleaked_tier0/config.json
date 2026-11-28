@@ -1,0 +1,10 @@
+{
+  "tier": "tier0",
+  "view": "deleaked",
+  "deleak": true,
+  "seed": 42,
+  "epochs": 6,
+  "model": "tfidf(word1-2 + char_wb2-5) + LogisticRegression(C=4)",
+  "n_train": 800,
+  "n_val": 182
+}

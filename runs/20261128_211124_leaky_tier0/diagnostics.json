@@ -1,0 +1,45 @@
+{
+  "robustness": {
+    "clean": 1.0,
+    "synonym_swap": 1.0,
+    "word_dropout_30": 1.0,
+    "swap_plus_dropout": 1.0
+  },
+  "template_overlap_train_val": 1.0,
+  "clinical_only_ablation": {
+    "len_diagnoza": 0.2143,
+    "symptomy_deleaked": 0.1264,
+    "klinicke_bez_zivota": 0.2527
+  },
+  "verdict": "MEMOROVANIE: val presnost je strukturalne 1.0, lebo vsetkych 14 sablon je zaroven v tréne aj ve val. Bez zivot textu model dosiahne len 0.2527 - to je realna generalizacia tohoto datasetu.",
+  "deleaked_symptoms_only": {
+    "n": 102,
+    "coverage": 0.5604,
+    "accuracy": 1.0,
+    "macro_f1": 1.0
+  },
+  "trigger_symptom_share_median": 0.8333,
+  "unique_symptom_sets": 946,
+  "unique_zivot_templates": 116,
+  "unique_ai_texts": 14,
+  "variant_disjoint": {
+    "n_train": 155,
+    "n_val": 182,
+    "removed_groups": 93,
+    "accuracy": 0.6154,
+    "classes_in_train": 11
+  },
+  "splits_disjoint": {
+    "train_variants": 112,
+    "val_variants": 93,
+    "shared_variants": 93,
+    "disjoint": false,
+    "examples_shared": [
+      "alkohol_hlas#0",
+      "alkohol_hlas#1",
+      "alkohol_hlas#3",
+      "alkohol_hlas#4",
+      "alkohol_hlas#7"
+    ]
+  }
+}

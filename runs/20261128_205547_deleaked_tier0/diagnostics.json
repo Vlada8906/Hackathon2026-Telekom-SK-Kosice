@@ -1,0 +1,25 @@
+{
+  "robustness": {
+    "clean": 1.0,
+    "synonym_swap": 1.0,
+    "word_dropout_30": 1.0,
+    "swap_plus_dropout": 1.0
+  },
+  "template_overlap_train_val": 1.0,
+  "clinical_only_ablation": {
+    "len_diagnoza": 0.1703,
+    "symptomy_deleaked": 0.0714,
+    "klinicke_bez_zivota": 0.1868
+  },
+  "verdict": "MEMOROVANIE: val presnost je strukturalne 1.0, lebo vsetkych 14 sablon je zaroven v tréne aj ve val. Bez zivot textu model dosiahne len 0.1868 - to je realna generalizacia tohoto datasetu.",
+  "deleaked_symptoms_only": {
+    "n": 88,
+    "coverage": 0.4835,
+    "accuracy": 1.0,
+    "macro_f1": 1.0
+  },
+  "trigger_symptom_share_median": 1.0,
+  "unique_symptom_sets": 446,
+  "unique_zivot_templates": 16,
+  "unique_ai_texts": 14
+}
