@@ -224,3 +224,11 @@ __marimo__/
 .streamlit/secrets.toml
 
 node_modules/
+
+.env
+ai_model/.env
+.venv/
+ai_model/.venv/
+node_modules/
+__pycache__/
+*.pyc
