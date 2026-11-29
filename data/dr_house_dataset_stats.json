@@ -1,0 +1,185 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at_utc": "2026-11-28T20:17:01Z",
+  "seed": 42,
+  "runtime_seconds": 33.63,
+  "config": {
+    "data_root": "C:\\Users\\danya\\Desktop\\Doktor Hlus\\DrHouse-data\\data",
+    "out_dir": "C:\\Users\\danya\\Desktop\\Doktor Hlus\\DrHouse-data\\data",
+    "batch_size": 400,
+    "limits": {
+      "medcasereasoning:train": 800,
+      "medcasereasoning:val": 150,
+      "medcasereasoning:test": 150,
+      "ddxplus:train": 600,
+      "ddxplus:val": 100,
+      "ddxplus:test": 100,
+      "augmented_clinical_notes:train": 400,
+      "augmented_clinical_notes:val": 100,
+      "augmented_clinical_notes:test": 100,
+      "diagnosisarena:test": 150,
+      "medtext:reference": 200,
+      "medical_medicine_dataset:reference": 400
+    },
+    "sample_size": 25
+  },
+  "outputs": {
+    "train": "C:\\Users\\danya\\Desktop\\Doktor Hlus\\DrHouse-data\\data\\dr_house_train.jsonl",
+    "val": "C:\\Users\\danya\\Desktop\\Doktor Hlus\\DrHouse-data\\data\\dr_house_val.jsonl",
+    "test": "C:\\Users\\danya\\Desktop\\Doktor Hlus\\DrHouse-data\\data\\dr_house_test.jsonl",
+    "reference": "C:\\Users\\danya\\Desktop\\Doktor Hlus\\DrHouse-data\\data\\dr_house_reference.jsonl",
+    "sample": "C:\\Users\\danya\\Desktop\\Doktor Hlus\\DrHouse-data\\data\\dr_house_sample.jsonl",
+    "stats": "C:\\Users\\danya\\Desktop\\Doktor Hlus\\DrHouse-data\\data\\dr_house_dataset_stats.json"
+  },
+  "row_counts": {
+    "train": 1411,
+    "val": 254,
+    "test": 404,
+    "reference": 2967,
+    "sample": 25
+  },
+  "by_dataset_and_split": {
+    "augmented_clinical_notes": {
+      "reference": 2386
+    },
+    "ddxplus": {
+      "test": 100,
+      "train": 586,
+      "val": 100
+    },
+    "diagnosisarena": {
+      "test": 150
+    },
+    "medcasereasoning": {
+      "test": 150,
+      "train": 800,
+      "val": 150
+    },
+    "medical_medicine_dataset": {
+      "reference": 381
+    },
+    "medtext": {
+      "reference": 200
+    },
+    "synthetic_dr_house": {
+      "test": 4,
+      "train": 25,
+      "val": 4
+    }
+  },
+  "loaded_by_dataset_and_split": {
+    "augmented_clinical_notes:reference": 2395,
+    "ddxplus:test": 100,
+    "ddxplus:train": 600,
+    "ddxplus:val": 100,
+    "diagnosisarena:test": 150,
+    "medcasereasoning:test": 150,
+    "medcasereasoning:train": 800,
+    "medcasereasoning:val": 150,
+    "medical_medicine_dataset:reference": 381,
+    "medtext:reference": 200
+  },
+  "raw_record_counts": {
+    "diagnosisarena": 915,
+    "medcasereasoning_train": 13092,
+    "medcasereasoning_val": 500,
+    "medcasereasoning_test": 897,
+    "augmented_clinical_notes": 30000,
+    "ddxplus_train": 1025602,
+    "ddxplus_val": 132448,
+    "ddxplus_test": 134529,
+    "medtext": 1412,
+    "medical_medicine_dataset": 700
+  },
+  "rows_scanned_by_dataset_and_split": {
+    "augmented_clinical_notes:reference": 2400,
+    "ddxplus:test": 400,
+    "ddxplus:train": 2400,
+    "ddxplus:val": 400,
+    "diagnosisarena:test": 600,
+    "medcasereasoning:test": 600,
+    "medcasereasoning:train": 3200,
+    "medcasereasoning:val": 476,
+    "medical_medicine_dataset:reference": 381,
+    "medtext:reference": 800
+  },
+  "skipped": {
+    "total": 698,
+    "by_reason": {
+      "augmented_clinical_notes:reference:leakage": 5,
+      "augmented_clinical_notes:val:leakage": 1,
+      "ddxplus:test:leakage": 45,
+      "ddxplus:train:leakage": 264,
+      "ddxplus:val:leakage": 58,
+      "diagnosisarena:test:leakage": 2,
+      "medcasereasoning:test:leakage": 40,
+      "medcasereasoning:train:leakage": 258,
+      "medcasereasoning:val:leakage": 24,
+      "medical_medicine_dataset:reference:malformed": 1
+    },
+    "examples": {
+      "augmented_clinical_notes:reference:leakage": [
+        "reference answer appears in model input: Muscular dystrophy",
+        "reference answer appears in model input: Diabetes mellitus",
+        "reference answer appears in model input: Lyme disease"
+      ],
+      "augmented_clinical_notes:val:leakage": [
+        "no non-answer-bearing narrative available"
+      ],
+      "ddxplus:test:leakage": [
+        "evidence states the pathology (Have you ever had a spontaneous pneumothorax -> yes)",
+        "evidence states the pathology (Have you ever had a diagnosis of anemia -> yes)",
+        "evidence states the pathology (Have you ever had pneumonia -> yes)"
+      ],
+      "ddxplus:train:leakage": [
+        "evidence states the pathology (Have you ever had pneumonia -> yes)",
+        "evidence states the pathology (Have you ever had a diagnosis of anemia -> yes)",
+        "evidence states the pathology (Have you ever had a spontaneous pneumothorax -> yes)"
+      ],
+      "ddxplus:val:leakage": [
+        "evidence states the pathology (Have you ever had a diagnosis of anemia -> yes)",
+        "evidence states the pathology (Are there any members of your family who have been diagnosed myasthenia gravis -> yes)",
+        "evidence states the pathology (Have you ever had pneumonia -> yes)"
+      ],
+      "diagnosisarena:test:leakage": [
+        "Final Diagnosis appears verbatim in Diagnostic Tests",
+        "Final Diagnosis appears verbatim in Case Information"
+      ],
+      "medcasereasoning:test:leakage": [
+        "final_diagnosis appears verbatim in case_prompt"
+      ],
+      "medcasereasoning:train:leakage": [
+        "final_diagnosis appears verbatim in case_prompt"
+      ],
+      "medcasereasoning:val:leakage": [
+        "final_diagnosis appears verbatim in case_prompt"
+      ],
+      "medical_medicine_dataset:reference:malformed": [
+        "malformed jsonl record at line 280: JSONDecodeError"
+      ]
+    }
+  },
+  "duplicates_removed": {
+    "total": 23,
+    "by_reason": {
+      "augmented_clinical_notes:reference:exact_duplicate": 9,
+      "ddxplus:train:near_duplicate_across_splits": 14
+    }
+  },
+  "invariants": {
+    "raw_datasets_unchanged": true,
+    "changed_raw_files": [],
+    "evaluation_corpus_is_diagnosisarena_only_in_test": true,
+    "reference_split_has_no_supervised_labels": true,
+    "sample_is_synthetic_only": true
+  },
+  "provenance_notes": {
+    "medcasereasoning": "real published PMC case reports, MIT",
+    "diagnosisarena": "real de-identified published cases, MIT, EVALUATION ONLY",
+    "augmented_clinical_notes": "PMC notes real; dialogue GPT-3.5; summary GPT-4; MIT",
+    "ddxplus": "fully synthetic, CC-BY-4.0, gated research licence",
+    "medtext": "synthetic GPT-4 Q&A, CC-BY-4.0, auxiliary reference",
+    "medical_medicine_dataset": "compiled drug reference, MIT, auxiliary reference",
+    "synthetic_dr_house": "hand-written, medically UNVERIFIED, project-internal"
+  }
+}

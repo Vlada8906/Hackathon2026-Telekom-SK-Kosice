@@ -1,916 +1,685 @@
-#!/usr/bin/env python3
-"""Build the Dr. House dataset for Hackathon 2026 (Telekom SK Kosice).
+"""Build the Dr. House dataset from the six raw corpora.
 
-Goal of the corpus: teach a model to challenge the *obvious* first explanation
-for a symptom cluster and surface the *hidden root cause* that lives in weekly
-lifestyle/context (sleep, alcohol, hydration, renovation, environment) and in
-medications/supplements.
+Usage
+-----
+    uv run --no-project --with pandas --with pyarrow python src/build_dr_house_dataset.py
 
-Sources read from data/ (download via scripts/download_data.py):
-  - ddxplus/                  train.csv / validate.csv + release_evidences.json
-  - medcasereasoning/         data/train|val-*.parquet
-  - augmented-clinical-notes/ augmented_notes_30K.jsonl
-  - medical_medicine_dataset/ medical_medicine_dataset.jsonl
-  - MedText/                  medtext_2.csv
-  - diagnosisarena/           data/test-*.parquet   (EVAL ONLY, never train)
+The script is deliberately lightweight and reproducible:
+  * fixed random seed (42) for all sampling;
+  * streaming reads with a bounded reservoir per (dataset, split);
+  * configurable prototype limits (default ~2.7k primary records);
+  * no downloads, no new dependencies, no ``eval()``.
 
-Outputs:
-  data/dr_house_train.jsonl
-  data/dr_house_val.jsonl
-  data/dr_house_sample.jsonl   (compact ~25 rows, safe to commit)
-
-Run from anywhere:  .venv/bin/python src/build_dr_house_dataset.py
+It never modifies the raw datasets: file sizes and mtimes are snapshotted before
+and after the run and compared.
 """
 
 from __future__ import annotations
 
-import ast
+import argparse
+import hashlib
 import json
 import random
-import re
-from collections import Counter
+import sys
+import time
+from collections import Counter, defaultdict
+from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable, Iterator, Optional
 
-import pandas as pd
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = ROOT / "data"
+import dr_house_loaders as loaders  # noqa: E402
+import dr_house_schema as schema  # noqa: E402
+import dr_house_synthetic as synthetic  # noqa: E402
 
 SEED = 42
-RNG = random.Random(SEED)
 
-TRAIN_OUT = DATA_DIR / "dr_house_train.jsonl"
-VAL_OUT = DATA_DIR / "dr_house_val.jsonl"
-SAMPLE_OUT = DATA_DIR / "dr_house_sample.jsonl"
-SAMPLE_SIZE = 25
-
-# Per-source caps so no single dataset floods the corpus.
-TRAIN_QUOTAS = {
-    "ddxplus": 900,
-    "medcasereasoning": 900,
-    "augmented-clinical-notes": 500,
-    "medical_medicine_dataset": 300,
-    "MedText": 200,
+ABBREV = {
+    "medcasereasoning": "mcr",
+    "diagnosisarena": "arena",
+    "augmented_clinical_notes": "acn",
+    "ddxplus": "ddx",
+    "medtext": "medtext",
+    "medical_medicine_dataset": "medref",
+    "synthetic_dr_house": "synth",
 }
-VAL_QUOTAS = {
-    "ddxplus": 400,
-    "medcasereasoning": 250,
+
+# When the same source record appears in more than one split, the split with the
+# highest priority keeps it.  Evaluation integrity beats training volume.
+SPLIT_PRIORITY = {"test": 3, "val": 2, "train": 1, "reference": 0}
+
+# Deterministic order used when the same published source id appears twice.
+DATASET_PRIORITY = {
+    "medcasereasoning": 1,  # richest reasoning ground truth
+    "diagnosisarena": 2,
+    "augmented_clinical_notes": 3,
+    "ddxplus": 4,
+    "synthetic_dr_house": 5,
 }
-DDX_TRAIN_READ = 6000      # rows to read from the 670 MB train.csv
-DDX_VAL_READ = 500
-AUG_SCAN_LINES = 4000      # how many lines of the 30K jsonl to scan
-DDX_PER_PATHOLOGY_CAP = 22
 
-FIELDS = [
-    "id",
-    "source",
-    "source_file",
-    "split_policy",
-    "example_type",
-    "patient_presentation",
-    "weekly_context_and_meds",
-    "obvious_hypothesis",
-    "hidden_root_cause",
-    "contradictions_and_red_flags",
-    "follow_up_questions",
-    "clinical_reasoning",
-]
-
-DEFAULT_FOLLOW_UPS = [
-    "What changed in the last 7 days - sleep, alcohol, hydration, diet, travel, or home/renovation work?",
-    "Any new medications, OTC drugs, supplements - or anything you stopped taking - this week?",
-]
-
-MED_HINT = re.compile(
-    r"\b(taking|treat(ed|ing)? with|prescribed|medication|supplement|vitamin|"
-    r"alcohol|smoking|smokes|cigarette|drinks|daily|mg\b|pill|dose|overdose)\b",
-    re.I,
-)
+OUTPUT_FILES = {
+    "train": "dr_house_train.jsonl",
+    "val": "dr_house_val.jsonl",
+    "test": "dr_house_test.jsonl",
+    "reference": "dr_house_reference.jsonl",
+    "sample": "dr_house_sample.jsonl",
+    "stats": "dr_house_dataset_stats.json",
+}
 
 
-# --------------------------------------------------------------------------- #
-# Small helpers
-# --------------------------------------------------------------------------- #
-def clamp(text: str, limit: int) -> str:
-    text = re.sub(r"\s+", " ", str(text)).strip()
-    return text if len(text) <= limit else text[: limit - 1].rstrip() + "\u2026"
+# --------------------------------------------------------------------------
+# fingerprints
+# --------------------------------------------------------------------------
+
+SKETCH_SIZE = 64
+SHINGLE_K = 5
 
 
-def clean(value: Any) -> str:
-    """Normalise raw cell values; drop the pervasive 'None'/nan placeholder strings."""
-    if value is None:
-        return ""
-    if isinstance(value, float) and pd.isna(value):
-        return ""
-    text = str(value).strip()
-    if text.lower() in {"", "none", "nan", "null", "n/a"}:
-        return ""
-    return text
+def content_fingerprint(text: str) -> str:
+    """Exact-content hash of the normalised model input."""
+    normalized = schema.normalize_for_match(text)
+    return hashlib.sha256(normalized.encode("utf-8")).hexdigest()[:32]
 
 
-def parse_maybe_literal(value: Any) -> Any:
-    """CSV cells often hold stringified Python literals ('[[..]]', \"{'A': ..}\")."""
-    if isinstance(value, (list, dict, tuple)):
-        return value
-    try:
-        return ast.literal_eval(str(value))
-    except Exception:
-        return None
+def shingle_sketch(text: str, size: int = SKETCH_SIZE, k: int = SHINGLE_K) -> frozenset[int]:
+    """Bottom-k MinHash sketch over word shingles (approximate Jaccard)."""
+    tokens = schema.normalize_for_match(text).split()
+    if not tokens:
+        return frozenset()
+    if len(tokens) < k:
+        shingles = {" ".join(tokens)}
+    else:
+        shingles = {" ".join(tokens[i : i + k]) for i in range(len(tokens) - k + 1)}
+    hashes = sorted(
+        int.from_bytes(hashlib.blake2b(s.encode("utf-8"), digest_size=8).digest(), "big")
+        for s in shingles
+    )
+    return frozenset(hashes[:size])
 
 
-def parse_list(value: Any) -> list:
-    out = parse_maybe_literal(value)
-    if isinstance(out, (list, tuple)):
-        return list(out)
-    return re.findall(r"'([^']*)'", str(value)) if value is not None else []
-
-
-def parse_dict(value: Any) -> dict:
-    out = parse_maybe_literal(value)
-    return out if isinstance(out, dict) else {}
-
-
-def sentence_context(text: str, limit: int = 3) -> list[str]:
-    """Pull the sentences that mention meds/lifestyle from free text."""
-    hits = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text or "") if MED_HINT.search(s)]
-    return hits[:limit]
-
-
-def tokens(text: str) -> set[str]:
-    return {t for t in re.sub(r"[^a-z0-9 ]", " ", (text or "").lower()).split() if len(t) > 3}
-
-
-def looks_confirmed(obvious: str, final: str) -> bool:
-    """True when the first consideration actually matches the final diagnosis."""
-    a, b = tokens(obvious), tokens(final)
+def sketch_similarity(a: frozenset[int], b: frozenset[int]) -> float:
     if not a or not b:
-        return False
-    if final.strip().lower() in (obvious or "").lower():
-        return True
-    # how much of the final diagnosis is echoed by the first consideration
-    return len(b & a) / len(b) >= 0.6
+        return 0.0
+    return len(a & b) / min(len(a), len(b))
 
 
-def make_record(
-    *,
-    id: str,
-    source: str,
-    source_file: str,
-    split_policy: str,
-    example_type: str,
-    patient_presentation: str,
-    weekly_context_and_meds: str,
-    obvious_hypothesis: str,
-    hidden_root_cause: str,
-    contradictions_and_red_flags: list[str],
-    follow_up_questions: list[str],
-    clinical_reasoning: str,
-) -> dict:
-    follow_ups = [f for f in follow_up_questions if f][:4] or list(DEFAULT_FOLLOW_UPS)
+# --------------------------------------------------------------------------
+# central answer-leakage gate
+# --------------------------------------------------------------------------
+
+MIN_LEAK_LABEL_CHARS = 6
+
+
+def answer_labels(record: dict[str, Any]) -> list[str]:
+    """Reference answers that must never be visible in the model input."""
+    target = record.get("target") or {}
+    labels: list[str] = []
+    if target.get("final_diagnosis"):
+        labels.append(str(target["final_diagnosis"]))
+    root = target.get("hidden_root_cause")
+    if isinstance(root, dict) and root.get("cause"):
+        labels.append(str(root["cause"]))
+    return labels
+
+
+def input_leaks_answer(record: dict[str, Any]) -> Optional[str]:
+    """Return the leaked label, or ``None`` when the input is clean.
+
+    This is a safety net, not the primary defence: each loader already removes
+    answer-bearing fields.  A record caught here is dropped rather than edited,
+    because deleting a clinical fact would falsify the case.
+    """
+    payload = record.get("input") or {}
+    text = schema.normalize_for_match(schema.flatten_input_text(payload))
+    for label in answer_labels(record):
+        normalized = schema.normalize_for_match(label)
+        if len(normalized) >= MIN_LEAK_LABEL_CHARS and schema.contains_phrase(
+            text, normalized, min_chars=MIN_LEAK_LABEL_CHARS
+        ):
+            return label
+    return None
+
+
+# --------------------------------------------------------------------------
+# streaming + sampling
+# --------------------------------------------------------------------------
+
+class SplitReservoir:
+    """Deterministic bounded reservoir for one (dataset, split) pair."""
+
+    __slots__ = ("limit", "rng", "kept", "seen")
+
+    def __init__(self, limit: Optional[int], rng: random.Random) -> None:
+        self.limit = limit
+        self.rng = rng
+        self.kept: list[dict[str, Any]] = []
+        self.seen = 0
+
+    def add(self, item: dict[str, Any]) -> None:
+        if self.limit is not None and self.limit <= 0:
+            return
+        self.seen += 1
+        if self.limit is None:
+            self.kept.append(item)
+            return
+        if len(self.kept) < self.limit:
+            self.kept.append(item)
+            return
+        index = self.rng.randrange(self.seen)
+        if index < self.limit:
+            self.kept[index] = item
+
+    def items(self) -> list[dict[str, Any]]:
+        if self.limit is not None and self.limit <= 0:
+            return []
+        return self.kept
+
+
+@dataclass
+class Candidate:
+    record: dict[str, Any]
+    source_key: Optional[tuple[str, str]]
+    fingerprint: str
+    sketch: frozenset[int]
+    dataset: str
+    split: str
+    order: int
+
+
+# --------------------------------------------------------------------------
+# accounting
+# --------------------------------------------------------------------------
+
+@dataclass
+class Ledger:
+    loaded: Counter = field(default_factory=Counter)
+    scanned: Counter = field(default_factory=Counter)
+    kept: Counter = field(default_factory=Counter)
+    skipped: Counter = field(default_factory=Counter)  # (dataset, split, kind)
+    duplicates: Counter = field(default_factory=Counter)  # (dataset, split, reason)
+    skip_samples: dict[tuple[str, str, str], list[str]] = field(
+        default_factory=lambda: defaultdict(list)
+    )
+
+    def note_skip(self, dataset: str, split: str, kind: str, reason: str) -> None:
+        self.skipped[(dataset, split, kind)] += 1
+        bucket = self.skip_samples[(dataset, split, kind)]
+        if len(bucket) < 3 and reason not in bucket:
+            bucket.append(reason)
+
+
+def count_raw_records(data_root: Path) -> dict[str, int]:
+    """Cheap, exact record counts of the raw corpora (proves nothing was truncated)."""
+    counts: dict[str, int] = {}
+
+    arena = data_root / "diagnosisarena" / "data" / "test-00000-of-00001.parquet"
+    if arena.exists():
+        counts["diagnosisarena"] = loaders.pq.ParquetFile(arena).metadata.num_rows
+
+    mcr_dir = data_root / "medcasereasoning" / "data"
+    for split in ("train", "val", "test"):
+        path = mcr_dir / f"{split}-00000-of-00001.parquet"
+        if path.exists():
+            counts[f"medcasereasoning_{split}"] = loaders.pq.ParquetFile(path).metadata.num_rows
+
+    acn = data_root / "augmented-clinical-notes" / "augmented_notes_30K.jsonl"
+    if acn.exists():
+        with open(acn, "rb") as handle:
+            counts["augmented_clinical_notes"] = sum(1 for line in handle if line.strip())
+
+    for split in ("train", "val", "test"):
+        path = data_root / "ddxplus" / loaders.DDX_RAW_FILES[split]
+        if path.exists():
+            with open(path, "rb") as handle:
+                counts[f"ddxplus_{split}"] = max(sum(1 for _ in handle) - 1, 0)
+
+    medtext = data_root / "MedText" / "medtext_2.csv"
+    if medtext.exists():
+        with open(medtext, "rb") as handle:
+            counts["medtext"] = max(sum(1 for _ in handle) - 1, 0)
+
+    medicine = data_root / "medical_medicine_dataset" / "medical_medicine_dataset.jsonl"
+    if medicine.exists():
+        with open(medicine, "rb") as handle:
+            counts["medical_medicine_dataset"] = sum(1 for line in handle if line.strip())
+
+    return counts
+
+
+# --------------------------------------------------------------------------
+# pipeline
+# --------------------------------------------------------------------------
+
+def collect(
+    ledger: Ledger,
+    limits: dict[tuple[str, str], Optional[int]],
+    rng: random.Random,
+    batch_size: int,
+    data_root: Path,
+    scan_multiplier: int,
+) -> list[Candidate]:
+    """Stream every loader, reservoir-sampling each split independently.
+
+    The loaders are told to stop after ``limit * scan_multiplier`` rows so we
+    never read a 1M-row CSV end to end, yet the sample is drawn from a window
+    wider than the target (which removes head-of-file ordering bias).
+    """
+    loaders.DATA_ROOT = data_root
+
+    def projection(loader_dataset: str) -> dict[str, Optional[int]]:
+        out: dict[str, Optional[int]] = {}
+        for (dataset, split), value in limits.items():
+            if dataset != loader_dataset:
+                continue
+            out[split] = None if value is None else max(value * scan_multiplier, value)
+        return out
+
+    dataset_streams = {
+        "medcasereasoning": lambda: loaders.load_medcasereasoning(
+            projection("medcasereasoning"), batch_size
+        ),
+        "diagnosisarena": lambda: loaders.load_diagnosisarena(
+            projection("diagnosisarena"), batch_size
+        ),
+        "augmented_clinical_notes": lambda: loaders.load_augmented_clinical_notes(
+            projection("augmented_clinical_notes"), batch_size
+        ),
+        "ddxplus": lambda: loaders.load_ddxplus(projection("ddxplus"), batch_size),
+        "medtext": lambda: loaders.load_medtext(projection("medtext"), batch_size),
+        "medical_medicine_dataset": lambda: loaders.load_medical_medicine_dataset(
+            projection("medical_medicine_dataset"), batch_size
+        ),
+    }
+
+    candidates: list[Candidate] = []
+    order = 0
+    reservoirs: dict[tuple[str, str], SplitReservoir] = {}
+
+    for dataset, factory in dataset_streams.items():
+        scanned: Counter = Counter()
+        for item in factory():
+            split = item.get("split") or "train"
+            if item.get("record") is None:
+                ledger.note_skip(
+                    dataset,
+                    split,
+                    item.get("skip_kind") or "invalid",
+                    item.get("skip") or "unspecified",
+                )
+                continue
+            key = (dataset, split)
+            reservoir = reservoirs.get(key)
+            if reservoir is None:
+                reservoir = SplitReservoir(limits.get(key), rng)
+                reservoirs[key] = reservoir
+            reservoir.add(item)
+            scanned[split] += 1
+        for split, count in scanned.items():
+            ledger.scanned[(dataset, split)] += count
+
+    for (dataset, split), reservoir in reservoirs.items():
+        for item in reservoir.items():
+            record = item["record"]
+            leaked = input_leaks_answer(record)
+            if leaked is not None:
+                ledger.note_skip(
+                    dataset,
+                    record["split"],
+                    "leakage",
+                    f"reference answer appears in model input: {leaked}",
+                )
+                continue
+            text = schema.flatten_input_text(record["input"])
+            candidates.append(
+                Candidate(
+                    record=record,
+                    source_key=item.get("source_key"),
+                    fingerprint=content_fingerprint(text),
+                    sketch=shingle_sketch(text),
+                    dataset=record["source_dataset"],
+                    split=record["split"],
+                    order=order,
+                )
+            )
+            order += 1
+            ledger.loaded[(dataset, record["split"])] += 1
+
+    return candidates
+
+
+def deduplicate(candidates: list[Candidate], ledger: Ledger) -> list[Candidate]:
+    """Remove exact duplicates and near duplicates that *cross* splits.
+
+    Within a split, near-identical cases are legitimate diversity (DDXPlus
+    generates many patients for the same pathology) and are kept.  What must
+    never happen is the same or near-identical case appearing in two splits, so
+    near-duplicate removal is deliberately cross-split only.
+    """
+    ordered = sorted(
+        candidates,
+        key=lambda c: (
+            -SPLIT_PRIORITY[c.split],
+            DATASET_PRIORITY.get(c.dataset, 99),
+            c.order,
+        ),
+    )
+
+    kept: list[Candidate] = []
+    by_fingerprint: dict[str, Candidate] = {}
+    by_source_key: dict[tuple[str, str], Candidate] = {}
+    # Bucket near-duplicate comparisons by rough sketch size to avoid O(n^2).
+    sketch_buckets: dict[int, list[Candidate]] = defaultdict(list)
+
+    for candidate in ordered:
+        exact = by_fingerprint.get(candidate.fingerprint)
+        if exact is not None:
+            ledger.duplicates[(candidate.dataset, candidate.split, "exact_duplicate")] += 1
+            continue
+
+        if candidate.source_key is not None:
+            existing = by_source_key.get(candidate.source_key)
+            if existing is not None:
+                ledger.duplicates[(candidate.dataset, candidate.split, "shared_source_id")] += 1
+                continue
+
+        bucket = len(candidate.sketch) // 8
+        near_dup = None
+        if len(candidate.sketch) >= SKETCH_SIZE // 2:
+            for key in (bucket - 1, bucket, bucket + 1):
+                for other in sketch_buckets.get(key, ()):
+                    if other.split == candidate.split:
+                        continue
+                    if sketch_similarity(candidate.sketch, other.sketch) >= 0.85:
+                        near_dup = other
+                        break
+                if near_dup is not None:
+                    break
+        if near_dup is not None:
+            ledger.duplicates[
+                (candidate.dataset, candidate.split, "near_duplicate_across_splits")
+            ] += 1
+            continue
+
+        by_fingerprint[candidate.fingerprint] = candidate
+        if candidate.source_key is not None:
+            by_source_key[candidate.source_key] = candidate
+        sketch_buckets[bucket].append(candidate)
+        kept.append(candidate)
+        ledger.kept[(candidate.dataset, candidate.split)] += 1
+
+    kept.sort(key=lambda c: c.order)
+    return kept
+
+
+def assign_case_ids(candidates: list[Candidate]) -> None:
+    for candidate in candidates:
+        record = candidate.record
+        abbrev = ABBREV.get(record["source_dataset"], "src")
+        seed_text = (
+            f"{record['source_dataset']}|{record['source_id']}|{candidate.fingerprint}"
+        )
+        digest = hashlib.sha1(seed_text.encode("utf-8")).hexdigest()[:12]
+        record["case_id"] = f"{abbrev}-{record['split']}-{digest}"
+
+
+# --------------------------------------------------------------------------
+# raw dataset immutability snapshot
+# --------------------------------------------------------------------------
+
+def snapshot_raw(data_root: Path) -> dict[str, list[int]]:
+    snapshot: dict[str, list[int]] = {}
+    for path in sorted(data_root.rglob("*")):
+        if not path.is_file():
+            continue
+        if path.name.startswith("dr_house_"):
+            continue
+        stat = path.stat()
+        snapshot[str(path.relative_to(data_root))] = [stat.st_size, stat.st_mtime_ns]
+    return snapshot
+
+
+# --------------------------------------------------------------------------
+# output
+# --------------------------------------------------------------------------
+
+def write_jsonl(path: Path, records: Iterable[dict[str, Any]]) -> int:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    count = 0
+    with open(path, "w", encoding="utf-8", newline="\n") as handle:
+        for record in records:
+            handle.write(json.dumps(record, ensure_ascii=False, sort_keys=False))
+            handle.write("\n")
+            count += 1
+    return count
+
+
+def build_limits(args: argparse.Namespace) -> dict[tuple[str, str], Optional[int]]:
     return {
-        "id": id,
-        "source": source,
-        "source_file": source_file,
-        "split_policy": split_policy,
-        "example_type": example_type,
-        "patient_presentation": clamp(patient_presentation, 1500),
-        "weekly_context_and_meds": clamp(weekly_context_and_meds, 800)
-        or "Not explicitly provided in raw record.",
-        "obvious_hypothesis": clamp(obvious_hypothesis, 500) or clamp(hidden_root_cause, 500) or "See clinical reasoning",
-        "hidden_root_cause": clamp(hidden_root_cause, 500) or "See clinical reasoning",
-        "contradictions_and_red_flags": [clamp(f, 300) for f in contradictions_and_red_flags[:5]],
-        "follow_up_questions": [clamp(f, 220) for f in follow_ups],
-        "clinical_reasoning": clamp(clinical_reasoning, 1500),
+        ("medcasereasoning", "train"): args.mcr_train,
+        ("medcasereasoning", "val"): args.mcr_val,
+        ("medcasereasoning", "test"): args.mcr_test,
+        ("ddxplus", "train"): args.ddx_train,
+        ("ddxplus", "val"): args.ddx_val,
+        ("ddxplus", "test"): args.ddx_test,
+        ("augmented_clinical_notes", "train"): args.acn_train,
+        ("augmented_clinical_notes", "val"): args.acn_val,
+        ("augmented_clinical_notes", "test"): args.acn_test,
+        ("diagnosisarena", "test"): args.arena_test,
+        ("medtext", "reference"): args.reference_medtext,
+        ("medical_medicine_dataset", "reference"): args.reference_medicine,
     }
 
 
-def compact(record: dict) -> dict:
-    """Shorter copy of a record for the Git-committed sample file."""
-    out = dict(record)
-    out["patient_presentation"] = clamp(record["patient_presentation"], 650)
-    out["weekly_context_and_meds"] = clamp(record["weekly_context_and_meds"], 420)
-    out["obvious_hypothesis"] = clamp(record["obvious_hypothesis"], 220)
-    out["hidden_root_cause"] = clamp(record["hidden_root_cause"], 220)
-    out["contradictions_and_red_flags"] = [clamp(f, 170) for f in record["contradictions_and_red_flags"][:3]]
-    out["follow_up_questions"] = [clamp(f, 160) for f in record["follow_up_questions"][:3]]
-    out["clinical_reasoning"] = clamp(record["clinical_reasoning"], 480)
-    return out
-
-
-# --------------------------------------------------------------------------- #
-# Source 1: DDXplus - coded triage evidences, differential vs ground truth
-# --------------------------------------------------------------------------- #
-class DdxEvidenceMap:
-    def __init__(self, path: Path):
-        self.raw: dict[str, dict] = {}
-        if path.exists():
-            self.raw = json.loads(path.read_text(encoding="utf-8"))
-
-    def decode(self, code: str) -> tuple[str, bool]:
-        """Return (human sentence, is_antecedent) for one evidence code."""
-        base = code.split("_@_", 1)[0]
-        info = self.raw.get(base, {})
-        question = info.get("question_en") or info.get("name") or base
-        is_antecedent = bool(info.get("is_antecedent"))
-        if "_@_" in code:
-            raw_val = code.split("_@_", 1)[1]
-            vm = info.get("value_meaning") or {}
-            entry = vm.get(raw_val) if isinstance(vm, dict) else None
-            label = entry.get("en", raw_val) if isinstance(entry, dict) else raw_val
-            return f"{question} -> {label}", is_antecedent
-        return f"{question} -> yes", is_antecedent
-
-
-def normalize_ddx(row: dict, idx: int, evmap: DdxEvidenceMap, split: str, source_file: str) -> dict | None:
-    codes = [str(c) for c in parse_list(row.get("EVIDENCES"))]
-    decoded = [evmap.decode(c) for c in codes]
-    antecedents = [text for text, ant in decoded if ant]
-    symptoms = [text for text, ant in decoded if not ant]
-    initial = evmap.decode(str(row.get("INITIAL_EVIDENCE") or ""))[0] if clean(row.get("INITIAL_EVIDENCE")) else ""
-
-    diff = parse_list(row.get("DIFFERENTIAL_DIAGNOSIS"))
-    diff_names = [str(d[0]) for d in diff if isinstance(d, (list, tuple)) and d]
-    diff_probs = [float(d[1]) for d in diff if isinstance(d, (list, tuple)) and len(d) > 1]
-    pathology = clean(row.get("PATHOLOGY"))
-    if not pathology or not diff_names:
-        return None
-
-    rank = diff_names.index(pathology) + 1 if pathology in diff_names else None
-    top = diff_names[0]
-    mismatch = rank is not None and rank > 1
-
-    age, sex = clean(row.get("AGE")), clean(row.get("SEX"))
-    who = "man" if sex.upper() == "M" else "woman" if sex.upper() == "F" else "patient"
-    presentation = f"A {age or '??'}-year-old {who} presents."
-    if initial:
-        presentation += f" Chief complaint: {initial.rstrip('.')}."
-    if symptoms:
-        presentation += " Triage findings: " + " ; ".join(symptoms[:8]) + "."
-
-    context = "; ".join(antecedents[:5]) if antecedents else ""
-    example_type = "differential_mismatch" if mismatch else "differential_confirmed"
-    if mismatch:
-        top_p = diff_probs[0] if diff_probs else None
-        p_txt = f" (p={top_p:.2f})" if top_p is not None else ""
-        contradictions = [
-            f"Confirmed answer '{pathology}' ranks #{rank} of {len(diff_names)} in the differential, below top pick '{top}'{p_txt}",
-            "Chief-complaint anchoring: the presenting evidence steers straight toward the top pick",
-        ]
-    else:
-        contradictions = [
-            f"Anchoring risk even when the top pick '{top}' is right: confirm antecedents and red flags before committing",
-        ]
-    if antecedents:
-        contradictions.append("History/antecedent factors on file: " + "; ".join(antecedents[:3]))
-
-    top3 = ", ".join(f"{n} ({p:.2f})" for n, p in zip(diff_names[:3], diff_probs[:3]))
-    reasoning = (
-        f"Differential with probabilities: {top3}. "
-        + (
-            f"Ground-truth pathology '{pathology}' sits at rank #{rank} - the obvious top pick is not the cause."
-            if mismatch
-            else f"Ground-truth pathology '{pathology}' is the top-ranked hypothesis."
-        )
-        + " Recreate the visit by asking the unasked triage questions below before settling on the chief complaint."
+def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Build the Dr. House dataset from the raw corpora (no training).",
+        formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+    parser.add_argument("--data-root", type=Path, default=Path("data"))
+    parser.add_argument("--out-dir", type=Path, default=Path("data"))
+    parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--batch-size", type=int, default=400)
 
-    unused = [
-        info.get("question_en") or base
-        for base, info in evmap.raw.items()
-        if base not in {c.split("_@_")[0] for c in codes} and (info.get("is_antecedent") or re.search(r"alcohol|smok|sleep|diet|exercis|drug|stress|travel|activit|occupat", (info.get("question_en") or "").lower()))
-    ]
-    fallback_unused = [info.get("question_en") or base for base, info in evmap.raw.items() if base not in {c.split("_@_")[0] for c in codes}]
-    rng = random.Random(f"{SEED}-{idx}")
-    if len(unused) >= 3:
-        follow_ups = rng.sample(unused, 3)
-    elif fallback_unused:
-        follow_ups = rng.sample(fallback_unused, min(3, len(fallback_unused)))
-    else:
-        follow_ups = list(DEFAULT_FOLLOW_UPS)
+    parser.add_argument("--mcr-train", type=int, default=800)
+    parser.add_argument("--mcr-val", type=int, default=150)
+    parser.add_argument("--mcr-test", type=int, default=150)
 
-    return make_record(
-        id=f"ddxplus_{split}_{idx}",
-        source="ddxplus",
-        source_file=source_file,
-        split_policy="train_or_val",
-        example_type=example_type,
-        patient_presentation=presentation,
-        weekly_context_and_meds=context,
-        obvious_hypothesis=top,
-        hidden_root_cause=pathology,
-        contradictions_and_red_flags=contradictions,
-        follow_up_questions=follow_ups,
-        clinical_reasoning=reasoning,
+    parser.add_argument("--ddx-train", type=int, default=600)
+    parser.add_argument("--ddx-val", type=int, default=100)
+    parser.add_argument("--ddx-test", type=int, default=100)
+
+    parser.add_argument("--acn-train", type=int, default=400)
+    parser.add_argument("--acn-val", type=int, default=100)
+    parser.add_argument("--acn-test", type=int, default=100)
+
+    parser.add_argument("--arena-test", type=int, default=150)
+    parser.add_argument("--reference-medtext", type=int, default=200)
+    parser.add_argument("--reference-medicine", type=int, default=400)
+    parser.add_argument("--sample-size", type=int, default=25)
+    parser.add_argument(
+        "--scan-multiplier",
+        type=int,
+        default=4,
+        help="read up to limit*this rows per split before reservoir sampling",
     )
+    return parser.parse_args(argv)
 
 
-def load_ddx(evmap: DdxEvidenceMap) -> tuple[list[dict], list[dict]]:
-    train_rows: list[dict] = []
-    val_rows: list[dict] = []
+def main(argv: Optional[list[str]] = None) -> int:
+    args = parse_args(argv)
+    started = time.time()
 
-    train_csv = DATA_DIR / "ddxplus" / "train.csv"
-    if train_csv.exists():
-        df = pd.read_csv(train_csv, nrows=DDX_TRAIN_READ)
-        bucket: dict[str, list[dict]] = {}
-        for idx, row in enumerate(df.to_dict(orient="records")):
-            rec = normalize_ddx(row, idx, evmap, "train", "ddxplus/train.csv")
-            if rec:
-                bucket.setdefault(rec["hidden_root_cause"], []).append(rec)
-        # pass 1 takes mismatches (the House signal), pass 2 fills with confirmed tops
-        per_cap = DDX_PER_PATHOLOGY_CAP
-        for pass_mismatch in (True, False):
-            for recs in bucket.values():
-                room = per_cap - sum(1 for r in recs if r.get("_taken"))
-                if room <= 0:
-                    continue
-                want = [r for r in recs if (r["example_type"] == "differential_mismatch") == pass_mismatch and not r.get("_taken")]
-                RNG.shuffle(want)
-                for r in want[:room]:
-                    r["_taken"] = True
-        train_rows = [r for recs in bucket.values() for r in recs if r.pop("_taken", None)]
-        RNG.shuffle(train_rows)
-        train_rows = train_rows[: TRAIN_QUOTAS["ddxplus"]]
+    data_root = args.data_root.resolve()
+    out_dir = args.out_dir.resolve()
+    if not data_root.is_dir():
+        print(f"ERROR: data root not found: {data_root}", file=sys.stderr)
+        return 2
 
-    val_csv = DATA_DIR / "ddxplus" / "validate.csv"
-    if val_csv.exists():
-        df = pd.read_csv(val_csv, nrows=DDX_VAL_READ)
-        for idx, row in enumerate(df.to_dict(orient="records")):
-            rec = normalize_ddx(row, idx, evmap, "val", "ddxplus/validate.csv")
-            if rec:
-                val_rows.append(rec)
-        val_rows = val_rows[: VAL_QUOTAS["ddxplus"]]
+    before = snapshot_raw(data_root)
 
-    return train_rows, val_rows
+    rng = random.Random(args.seed)
+    ledger = Ledger()
+    limits = build_limits(args)
 
+    print(f"[1/5] loading raw datasets from {data_root} (streaming, seed={args.seed})")
+    candidates = collect(ledger, limits, rng, args.batch_size, data_root, args.scan_multiplier)
+    print(f"      candidates loaded: {len(candidates)}")
 
-# --------------------------------------------------------------------------- #
-# Source 2: MedCaseReasoning - first consideration vs final diagnosis
-# --------------------------------------------------------------------------- #
-def first_considered(reasoning: str) -> str:
-    m = re.search(r"^\s*1[\.\)]\s*(.+?)(?=\n\s*2[\.\)]|\Z)", reasoning or "", re.S | re.M)
-    if not m:
-        return ""
-    item = m.group(1).strip()
-    # keep only the hypothesis phrase; drop the trailing supporting quote
-    item = re.split(r"\s+[—–-]\s+|\s*“", item, maxsplit=1)[0].strip()
-    return re.split(r"\s+was considered\b", item, maxsplit=1)[0].strip()
+    print("[2/5] deduplicating and enforcing split hygiene")
+    primary = deduplicate(candidates, ledger)
 
-
-def normalize_medcase(row: dict, idx: int, split: str) -> dict | None:
-    prompt = clean(row.get("case_prompt"))
-    final = clean(row.get("final_diagnosis"))
-    if not prompt or not final:
-        return None
-    reasoning = clean(row.get("diagnostic_reasoning"))
-    obvious = first_considered(reasoning)
-    mismatch = bool(obvious) and not looks_confirmed(obvious, final)
-
-    ctx_sents = sentence_context(prompt)
-    context = " ".join(ctx_sents) if ctx_sents else "No explicit medication/lifestyle context in case_prompt; see full case text."
-
-    if mismatch:
-        contradictions = [
-            f"First consideration on record was '{obvious}', yet the confirmed diagnosis is '{final}'",
-            "Premature closure: treatment failure or odd details were explained away instead of re-tested",
-        ]
-    else:
-        contradictions = ["First consideration matched the final diagnosis - still verify with the tests below"]
-
-    return make_record(
-        id=f"medcasereasoning_{split}_{idx}",
-        source="medcasereasoning",
-        source_file=f"medcasereasoning/data/{split}-00000-of-00001.parquet",
-        split_policy="train_or_val",
-        example_type="reasoning_mismatch" if mismatch else "reasoning_confirmed",
-        patient_presentation=prompt,
-        weekly_context_and_meds=context,
-        obvious_hypothesis=obvious or "First working diagnosis from the case narrative",
-        hidden_root_cause=final,
-        contradictions_and_red_flags=contradictions,
-        follow_up_questions=list(DEFAULT_FOLLOW_UPS),
-        clinical_reasoning=reasoning or f"Confirmed diagnosis: {final}.",
-    )
-
-
-def load_medcase() -> tuple[list[dict], list[dict]]:
-    train_rows: list[dict] = []
-    val_rows: list[dict] = []
-    specs = (("train", TRAIN_QUOTAS["medcasereasoning"], train_rows), ("val", VAL_QUOTAS["medcasereasoning"], val_rows))
-    for split, quota, out_rows in specs:
-        path = DATA_DIR / "medcasereasoning" / "data" / f"{split}-00000-of-00001.parquet"
-        if not path.exists():
-            continue
-        cols = ["case_prompt", "diagnostic_reasoning", "final_diagnosis"]
-        df = pd.read_parquet(path, columns=cols)
-        rows = df.to_dict(orient="records")
-        RNG.shuffle(rows)
-        for idx, row in enumerate(rows):
-            if len(out_rows) >= quota:
-                break
-            rec = normalize_medcase(row, idx, split)
-            if rec:
-                out_rows.append(rec)
-    return train_rows, val_rows
-
-
-# --------------------------------------------------------------------------- #
-# Source 3: Augmented clinical notes - structured lifestyle/treatment context
-# --------------------------------------------------------------------------- #
-def summary_records(value: Any) -> list[dict]:
-    if isinstance(value, dict):
-        return [value]
-    if isinstance(value, list):
-        return [v for v in value if isinstance(v, dict)]
-    return []
-
-
-def hidden_condition_from_summary(summary: dict) -> str:
-    for test in summary_records(summary.get("diagnosis tests")):
-        cond = clean(test.get("condition"))
-        if cond:
-            return cond
-    for treat in summary_records(summary.get("treatments")):
-        cond = clean(treat.get("related condition"))
-        if cond:
-            return cond
-    return ""
-
-
-def context_from_summary(summary: dict) -> tuple[str, list[str]]:
-    pi = summary.get("patient information") or {}
-    pmh = summary.get("patient medical history") or {}
-    parts: list[str] = []
-    for key in ("occupation", "socio economic context", "recent travels"):
-        v = clean(pi.get(key))
-        if v:
-            parts.append(f"{key}: {v}")
-    for key in ("alcohol consumption", "smoking status", "drug usage", "exercise frequency", "nutrition", "allergies"):
-        v = clean(pmh.get(key))
-        if v:
-            parts.append(f"{key}: {v}")
-    for treat in summary_records(summary.get("treatments")):
-        name = clean(treat.get("name"))
-        if not name:
-            continue
-        dose = clean(treat.get("dosage"))
-        freq = clean(treat.get("frequency"))
-        cond = clean(treat.get("related condition"))
-        parts.append(f"medication: {name}" + (f" {dose}" if dose else "") + (f", {freq}" if freq else "") + (f" (for {cond})" if cond else ""))
-    flags = [p for p in parts if any(k in p for k in ("alcohol", "smoking", "drug usage", "nutrition", "exercise"))]
-    return "; ".join(parts[:6]), flags
-
-
-def load_augmented() -> tuple[list[dict], int]:
-    path = DATA_DIR / "augmented-clinical-notes" / "augmented_notes_30K.jsonl"
-    rows: list[dict] = []
-    skipped = 0
-    if not path.exists():
-        return rows, skipped
-    with path.open("r", encoding="utf-8") as fh:
-        for idx, line in enumerate(fh):
-            if len(rows) >= TRAIN_QUOTAS["augmented-clinical-notes"] or idx >= AUG_SCAN_LINES:
-                break
-            try:
-                raw = json.loads(line)
-            except Exception:
-                skipped += 1
-                continue
-            try:
-                summary = json.loads(raw["summary"])
-                if not isinstance(summary, dict):
-                    raise ValueError("summary is not an object")
-            except Exception:
-                skipped += 1
-                continue
-            hidden = hidden_condition_from_summary(summary)
-            note = clean(raw.get("note")) or clean(raw.get("full_note"))
-            if not hidden or not note:
-                skipped += 1
-                continue
-
-            visit = clean(summary.get("visit motivation")) or "unclear presenting complaint"
-            symptoms = summary_records(summary.get("symptoms"))
-            symptom_bits = [clean(s.get("name of symptom")) for s in symptoms][:3]
-            presentation = note + (f" | Recorded symptoms: {'; '.join(b for b in symptom_bits if b)}" if any(symptom_bits) else "")
-            context, lifestyle_flags = context_from_summary(summary)
-
-            contradictions = [f"Presenting complaint alone suggests: {visit}"]
-            contradictions.extend(lifestyle_flags[:2])
-            if hidden:
-                contradictions.append(f"Structured summary ties the episode to: {hidden}")
-
-            rows.append(
-                make_record(
-                    id=f"augmentednotes_{idx}",
-                    source="augmented-clinical-notes",
-                    source_file="augmented-clinical-notes/augmented_notes_30K.jsonl",
-                    split_policy="train_or_val",
-                    example_type="context_extracted" if context else "clinical_note",
-                    patient_presentation=presentation,
-                    weekly_context_and_meds=context,
-                    obvious_hypothesis=f"Surface read of the visit motivation: {visit}",
-                    hidden_root_cause=hidden,
-                    contradictions_and_red_flags=contradictions,
-                    follow_up_questions=list(DEFAULT_FOLLOW_UPS),
-                    clinical_reasoning=f"Structured summary links the visit to '{hidden}'. Re-check lifestyle/medication fields before locking the first impression.",
-                )
-            )
-    return rows, skipped
-
-
-# --------------------------------------------------------------------------- #
-# Source 4: Medical medicine dataset - medication masking examples
-# --------------------------------------------------------------------------- #
-def load_medicine() -> list[dict]:
-    path = DATA_DIR / "medical_medicine_dataset" / "medical_medicine_dataset.jsonl"
-    rows: list[dict] = []
-    if not path.exists():
-        return rows
-    with path.open("r", encoding="utf-8") as fh:
-        raw_rows = []
-        for line in fh:
-            if not line.strip():
-                continue
-            try:
-                raw_rows.append(json.loads(line))
-            except json.JSONDecodeError:
-                continue  # 1/700 lines is malformed (unescaped quotes in '"Off" episodes')
-    RNG.shuffle(raw_rows)
-    for idx, row in enumerate(raw_rows):
-        if len(rows) >= TRAIN_QUOTAS["medical_medicine_dataset"]:
-            break
-        name = clean(row.get("medicine_name"))
-        uses = [clean(u) for u in parse_list(row.get("uses")) if clean(u)]
-        effects = [clean(e) for e in parse_list(row.get("side_effects")) if clean(e)]
-        if not name or not uses or not effects:
-            continue
-        rows.append(
-            make_record(
-                id=f"medicine_{idx}",
-                source="medical_medicine_dataset",
-                source_file="medical_medicine_dataset/medical_medicine_dataset.jsonl",
-                split_policy="train_or_val",
-                example_type="medication_masking",
-                patient_presentation=(
-                    f"Patient has been taking {name} (indication: {', '.join(uses[:3])}). "
-                    f"Now complains of: {'; '.join(effects[:4])}."
-                ),
-                weekly_context_and_meds=f"Active medication: {name}, taken for {uses[0]}. No dose change reported yet.",
-                obvious_hypothesis=f"'It's just the {uses[0]} acting up' - escalate or switch the treatment for the original condition",
-                hidden_root_cause=f"Adverse drug effect of {name}: {'; '.join(effects[:3])}",
-                contradictions_and_red_flags=[
-                    f"Complaints match the documented side-effect profile of {name}",
-                    "Onset tracks the medication, not the natural course of the treated disease",
-                ],
-                follow_up_questions=[
-                    f"When did you start {name}, at what dose, and has anything else changed (OTC drugs, alcohol, supplements)?",
-                    "Did these complaints exist before the medication was started?",
-                ],
-                clinical_reasoning=(
-                    f"Before adding therapy for {uses[0]}, correlate symptom onset with {name} initiation and review its side-effect profile "
-                    f"({' / '.join(effects[:3])}). Consider dose adjustment, substitution or deprescribing first."
-                ),
+    # Synthetic scenarios are added after dedup so they can never be dropped by
+    # an accidental collision with a real record, and never share a split key.
+    synth_records, synth_skipped = synthetic.build_synthetic_records()
+    synth_candidates: list[Candidate] = []
+    for offset, record in enumerate(synth_records):
+        text = schema.flatten_input_text(record["input"])
+        synth_candidates.append(
+            Candidate(
+                record=record,
+                source_key=("synthetic", record["source_id"] or str(offset)),
+                fingerprint=content_fingerprint(text),
+                sketch=shingle_sketch(text),
+                dataset=record["source_dataset"],
+                split=record["split"],
+                order=len(candidates) + offset,
             )
         )
-    return rows
+    for skip in synth_skipped:
+        ledger.note_skip("synthetic_dr_house", "train", "invalid", skip["reason"])
 
+    print("[3/5] assigning case ids")
+    assign_case_ids(primary)
+    assign_case_ids(synth_candidates)
 
-# --------------------------------------------------------------------------- #
-# Source 5: MedText - prompt/completion with medication-lifestyle prompts
-# --------------------------------------------------------------------------- #
-def load_medtext() -> list[dict]:
-    path = DATA_DIR / "MedText" / "medtext_2.csv"
-    rows: list[dict] = []
-    if not path.exists():
-        return rows
-    df = pd.read_csv(path)
-    records = df.to_dict(orient="records")
-    RNG.shuffle(records)
-    # rows whose Prompt mentions meds/lifestyle are the House signal - take those first
-    records.sort(key=lambda r: 0 if MED_HINT.search(str(r.get("Prompt") or "")) else 1)
-    for idx, row in enumerate(records):
-        if len(rows) >= TRAIN_QUOTAS["MedText"]:
-            break
-        prompt = clean(row.get("Prompt"))
-        completion = clean(row.get("Completion"))
-        if not prompt or not completion:
-            continue
-        first_sentence = re.split(r"(?<=[.!?])\s+", completion)[0]
-        ctx_sents = sentence_context(prompt)
-        has_ctx = bool(ctx_sents)
-        rows.append(
-            make_record(
-                id=f"medtext_{idx}",
-                source="MedText",
-                source_file="MedText/medtext_2.csv",
-                split_policy="train_or_val",
-                example_type="medication_context" if has_ctx else "clinical_qa",
-                patient_presentation=prompt,
-                weekly_context_and_meds=" ".join(ctx_sents) if has_ctx else "No explicit medication/lifestyle context in the prompt.",
-                obvious_hypothesis=(
-                    "Blame the treated condition: attribute every new complaint to a flare of the primary disease"
-                    if has_ctx
-                    else first_sentence
-                ),
-                hidden_root_cause=first_sentence,
-                contradictions_and_red_flags=(
-                    ["Prompt explicitly mentions a medication/supplement/lifestyle factor tied to the onset"]
-                    if has_ctx
-                    else ["Standard presentation - confirm the obvious diagnosis with the suggested workup"]
-                ),
-                follow_up_questions=list(DEFAULT_FOLLOW_UPS),
-                clinical_reasoning=completion,
-            )
-        )
-    return rows
+    splits: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for candidate in primary:
+        splits[candidate.record["split"]].append(candidate.record)
+    for candidate in synth_candidates:
+        splits[candidate.record["split"]].append(candidate.record)
 
+    for split in splits:
+        splits[split].sort(key=lambda r: r["case_id"])
 
-# --------------------------------------------------------------------------- #
-# Source 6: DiagnosisArena - EVAL ONLY multiple-choice cases
-# --------------------------------------------------------------------------- #
-def load_diagnosisarena() -> list[dict]:
-    path = DATA_DIR / "diagnosisarena" / "data" / "test-00000-of-00001.parquet"
-    rows: list[dict] = []
-    if not path.exists():
-        return rows
-    df = pd.read_parquet(path)
-    for idx, row in enumerate(df.to_dict(orient="records")):
-        case_info = clean(row.get("Case Information"))
-        final = clean(row.get("Final Diagnosis"))
-        if not case_info or not final:
-            continue
-        exam = clean(row.get("Physical Examination"))
-        tests = clean(row.get("Diagnostic Tests"))
-        options = parse_dict(row.get("Options"))
-        right = clean(row.get("Right Option"))
-        option_txt = "; ".join(f"{k}={v}" for k, v in sorted(options.items())) if options else "n/a"
-        rows.append(
-            make_record(
-                id=f"diagnosisarena_{idx}",
-                source="diagnosisarena",
-                source_file="diagnosisarena/data/test-00000-of-00001.parquet",
-                split_policy="eval_only",
-                example_type="mcq_eval",
-                patient_presentation=(case_info + (" | " + exam if exam else ""))[:1500],
-                weekly_context_and_meds="Evaluation case: no lifestyle/medication field is provided; quiz the model on follow-up questions instead.",
-                obvious_hypothesis=f"Best guess from the case narrative alone (MCQ options: {option_txt})",
-                hidden_root_cause=f"{right}: {final}" if right else final,
-                contradictions_and_red_flags=[
-                    "Distractor options share the surface features of the narrative; only the full workup separates them",
-                ],
-                follow_up_questions=[
-                    "Which single test would most efficiently separate the leading options?",
-                    *DEFAULT_FOLLOW_UPS,
-                ],
-                clinical_reasoning=tests or f"Confirmed answer: {final}.",
-            )
-        )
-    return rows
+    reference_records = splits.pop("reference", [])
 
+    # Demo sample: invented scenarios from the training split only.
+    sample: list[dict[str, Any]] = [
+        record
+        for record in sorted(splits.get("train", []), key=lambda r: r["case_id"])
+        if record["source_dataset"] == "synthetic_dr_house"
+    ][: args.sample_size]
 
-# --------------------------------------------------------------------------- #
-# Curated flagship examples (incl. the two required scenarios)
-# --------------------------------------------------------------------------- #
-def curated_examples() -> list[dict]:
-    raw = [
-        {
-            "patient_presentation": "34-year-old presents with persistent tachycardia (HR 112), blurred vision, abdominal cramps, and fatigue over 5 days.",
-            "weekly_context_and_meds": "Spent the past 10 days sanding and stripping pre-1970s peeling paint in an unventilated apartment without a respirator; takes no regular cardiac meds.",
-            "obvious_hypothesis": "Viral myocarditis or primary supraventricular arrhythmia",
-            "hidden_root_cause": "Acute-on-subacute heavy-metal (lead) toxicity from inhaling old lead-based paint dust during home renovation",
-            "contradictions_and_red_flags": [
-                "No fever or upper respiratory prodrome typical of viral illness",
-                "Concurrent neurological (blurred vision) and GI (cramps) symptoms point to a systemic toxin exposure",
-            ],
-            "follow_up_questions": [
-                "Have you been renovating an older building or sanding old paint without a P100 mask?",
-                "Are you experiencing metallic taste, constipation, or tingling in your fingers?",
-            ],
-            "clinical_reasoning": "Tachycardia and blurred vision look like a cardiac or viral issue in isolation, but the weekly environmental history reveals unventilated old-paint stripping. Order venous blood lead level (BLL) and CBC with peripheral smear (basophilic stippling).",
+    print("[4/5] writing outputs")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written: dict[str, int] = {}
+    for split in ("train", "val", "test"):
+        path = out_dir / OUTPUT_FILES[split]
+        written[split] = write_jsonl(path, splits.get(split, []))
+    written["reference"] = write_jsonl(out_dir / OUTPUT_FILES["reference"], reference_records)
+    written["sample"] = write_jsonl(out_dir / OUTPUT_FILES["sample"], sample)
+
+    after = snapshot_raw(data_root)
+    raw_unchanged = before == after
+    changed = sorted(k for k in set(before) | set(after) if before.get(k) != after.get(k))
+    raw_counts = count_raw_records(data_root)
+
+    by_dataset_split: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
+    for split in ("train", "val", "test"):
+        for record in splits.get(split, []):
+            by_dataset_split[record["source_dataset"]][split] += 1
+    for record in reference_records:
+        by_dataset_split[record["source_dataset"]]["reference"] += 1
+
+    stats = {
+        "schema_version": schema.SCHEMA_VERSION,
+        "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "seed": args.seed,
+        "runtime_seconds": round(time.time() - started, 2),
+        "config": {
+            "data_root": str(data_root),
+            "out_dir": str(out_dir),
+            "batch_size": args.batch_size,
+            "limits": {f"{d}:{s}": v for (d, s), v in limits.items()},
+            "sample_size": args.sample_size,
         },
-        {
-            "patient_presentation": "26-year-old complains of sore throat, dry cough, throbbing headache, and severe fatigue since morning.",
-            "weekly_context_and_meds": "Stayed out until 3:00 AM drinking 7+ alcoholic drinks in a loud bar, shouted over music for hours, slept 3.5 hours, drank almost no water.",
-            "obvious_hypothesis": "Streptococcal pharyngitis or acute viral URI",
-            "hidden_root_cause": "Severe dehydration, acute sleep deprivation, alcohol-induced headache, and mechanical vocal-cord strain",
-            "contradictions_and_red_flags": [
-                "Afebrile, no tonsillar exudates, no cervical lymphadenopathy (Centor score low)",
-                "Symptom onset aligns exactly with the late-night alcohol and vocal overuse",
-            ],
-            "follow_up_questions": [
-                "How much sleep and water did you get in the last 24 hours?",
-                "Were you shouting in a loud environment or drinking alcohol late last night?",
-            ],
-            "clinical_reasoning": "Prescribing antibiotics for presumed strep is the false-positive trap. The lifestyle timeline fully explains mucosal dryness, vocal strain, and dehydration headache. Oral rehydration, voice rest, reassess only if fever develops.",
+        "outputs": {name: str(out_dir / filename) for name, filename in OUTPUT_FILES.items()},
+        "row_counts": {
+            "train": written.get("train", 0),
+            "val": written.get("val", 0),
+            "test": written.get("test", 0),
+            "reference": written.get("reference", 0),
+            "sample": written.get("sample", 0),
         },
-        {
-            "patient_presentation": "58-year-old presents with dizziness upon standing, muscle weakness, and intermittent confusion.",
-            "weekly_context_and_meds": "Started a strict low-carb diet and heavy sauna sessions this week while taking hydrochlorothiazide and lisinopril for hypertension.",
-            "obvious_hypothesis": "Transient ischemic attack (TIA) or early neurodegenerative decline",
-            "hidden_root_cause": "Medication-amplified volume depletion and hyponatremia/hypokalemia from thiazide diuretic + sauna dehydration",
-            "contradictions_and_red_flags": [
-                "Symptoms are orthostatic and diffuse rather than focal neurological deficits",
-                "Recent heat/sweat loss combined with diuretic therapy",
-            ],
-            "follow_up_questions": [
-                "Did you recently change fluids, diet, or heat exposure while on your blood pressure pills?",
-                "Do the dizzy spells happen specifically when standing up?",
-            ],
-            "clinical_reasoning": "Check orthostatic vitals and a basic metabolic panel (Na+, K+, creatinine) before escalating to an expensive neuro workup.",
+        "by_dataset_and_split": {k: dict(sorted(v.items())) for k, v in sorted(by_dataset_split.items())},
+        "loaded_by_dataset_and_split": {
+            f"{d}:{s}": c for (d, s), c in sorted(ledger.loaded.items())
         },
-        {
-            "patient_presentation": "29-year-old software engineer with palpitations, tremor, insomnia, and chest tightness for 4 days.",
-            "weekly_context_and_meds": "Hackathon week: 4 energy drinks daily (~650 mg caffeine), pseudoephedrine OTC cold tablets, and 4 hours of sleep per night.",
-            "obvious_hypothesis": "Generalized anxiety disorder / panic attacks or hyperthyroidism",
-            "hidden_root_cause": "Sympathomimetic overload from stacking high-dose caffeine with OTC pseudoephedrine and sleep deprivation",
-            "contradictions_and_red_flags": [
-                "No prior psychiatric history or chronic weight loss/heat intolerance",
-                "Clear temporal link to OTC decongestant + energy drink stacking",
-            ],
-            "follow_up_questions": [
-                "How many caffeinated drinks or pre-workout/energy products have you had daily this week?",
-                "Are you taking any OTC cold or sinus medications containing pseudoephedrine or phenylephrine?",
-            ],
-            "clinical_reasoning": "Combined alpha/beta adrenergic stimulation mimics panic disorder and thyrotoxicosis. Stop the decongestant and caffeine, check ECG to rule out arrhythmia, reassess in 48 hours.",
+        "raw_record_counts": raw_counts,
+        "rows_scanned_by_dataset_and_split": {
+            f"{d}:{s}": c for (d, s), c in sorted(ledger.scanned.items())
         },
-        {
-            "patient_presentation": "47-year-old non-smoker with 3 weeks of persistent dry night-time cough, treated twice for 'post-viral bronchitis' without benefit.",
-            "weekly_context_and_meds": "Started lisinopril 6 weeks ago after a hypertension diagnosis; cough is worse when lying flat; no fever, no sputum.",
-            "obvious_hypothesis": "Post-viral bronchitis or new-onset cough-variant asthma",
-            "hidden_root_cause": "ACE-inhibitor (lisinopril) induced dry cough - bradykinin-mediated airway irritation",
-            "contradictions_and_red_flags": [
-                "Two antibiotic courses changed nothing - infection was never the frame",
-                "Cough onset follows the new antihypertensive, not any respiratory illness",
-            ],
-            "follow_up_questions": [
-                "Which new medications were started in the last 2 months, and did the cough begin after that?",
-                "Is the cough dry, nocturnal, and worse lying down, without fever or sputum?",
-            ],
-            "clinical_reasoning": "Stop the ARB/ACE-i trial: switch lisinopril to an ARB or another class and recheck in 2 weeks before any asthma workup. Bronchoscopy/CT would be the expensive wrong turn.",
+        "skipped": {
+            "total": sum(ledger.skipped.values()),
+            "by_reason": {
+                f"{d}:{s}:{kind}": count
+                for (d, s, kind), count in sorted(ledger.skipped.items())
+            },
+            "examples": {
+                f"{d}:{s}:{kind}": reasons
+                for (d, s, kind), reasons in sorted(ledger.skip_samples.items())
+            },
         },
-        {
-            "patient_presentation": "Whole family presents across one week with dull headaches, nausea, and unusual tiredness; the dog is lethargic too.",
-            "weekly_context_and_meds": "First cold snap of the season; the gas furnace was switched on and the flue has not been inspected since renovation sealed the windows tighter.",
-            "obvious_hypothesis": "Viral illness 'going around the school/workplace' (flu-like wave)",
-            "hidden_root_cause": "Chronic low-level carbon monoxide exposure from a blocked/poorly vented furnace flue",
-            "contradictions_and_red_flags": [
-                "No fever, no rhinorrhea; symptoms improve outdoors or away from home and worsen overnight",
-                "Multiple household members AND the pet are affected simultaneously - infections do not hit the dog",
-            ],
-            "follow_up_questions": [
-                "Do symptoms improve when you leave the house and return when you come back?",
-                "When was the heating system/flue last serviced, and is there a CO alarm in the home?",
-            ],
-            "clinical_reasoning": "Check carboxyhemoglobin (CO-oximetry or venous COHb) and send someone to inspect the heating system before labelling this a viral cluster. Hyperbaric O2 if COHb is high or neurological signs.",
+        "duplicates_removed": {
+            "total": sum(ledger.duplicates.values()),
+            "by_reason": {
+                f"{d}:{s}:{reason}": count
+                for (d, s, reason), count in sorted(ledger.duplicates.items())
+            },
         },
-        {
-            "patient_presentation": "71-year-old on chronic warfarin (mechanical mitral valve) reports bleeding gums, one large bruise, and dark stools for 3 days.",
-            "weekly_context_and_meds": "Started a 'detox' month of daily green smoothies (kale/spinach), and takes OTC ibuprofen daily for knee pain; missed one INR check.",
-            "obvious_hypothesis": "Dental gingivitis plus benign bruising of older age; treat gums, ignore the rest",
-            "hidden_root_cause": "Warfarin destabilisation: vitamin K intake swings from green-smoothie 'detox' + NSAID-induced gastric bleeding on anticoagulation",
-            "contradictions_and_red_flags": [
-                "Melena plus gum bleeding in an anticoagulated patient is a bleeding event, not a dental issue",
-                "Diet change and NSAID use both alter INR control and mucosal bleeding risk",
-            ],
-            "follow_up_questions": [
-                "Any big changes in leafy-greens/vitamin K foods, supplements, or OTC painkillers this month?",
-                "When was the last INR, and what was it?",
-            ],
-            "clinical_reasoning": "Urgent INR, CBC, and faecal occult blood; hold ibuprofen, stabilise vitamin K intake, GI evaluation for the melena. Gingivitis is the decoy.",
+        "invariants": {
+            "raw_datasets_unchanged": raw_unchanged,
+            "changed_raw_files": changed,
+            "evaluation_corpus_is_diagnosisarena_only_in_test": all(
+                record["source_dataset"] != "diagnosisarena" or record["split"] == "test"
+                for split in ("train", "val")
+                for record in splits.get(split, [])
+            ),
+            "reference_split_has_no_supervised_labels": all(
+                record["record_type"] != "patient_case" for record in reference_records
+            ),
+            "sample_is_synthetic_only": all(
+                record["is_synthetic"] is True
+                and record["source_dataset"] == "synthetic_dr_house"
+                for record in sample
+            ),
         },
-        {
-            "patient_presentation": "31-year-old with 2 months of morning cough, wheeze, and 'recurrent chest infections' since moving flats; inhalers help only partially.",
-            "weekly_context_and_meds": "Renovation in the flat above left a damp, unheated bedroom with visible condensation on the window every morning; symptoms are worst at home, clear on holiday.",
-            "obvious_hypothesis": "New-onset adult asthma or a string of viral chest infections",
-            "hidden_root_cause": "Damp/mould (Aspergillus/Penicillium) exposure in the bedroom driving hypersensitivity and airway irritation",
-            "contradictions_and_red_flags": [
-                "Symptoms track the home environment, not seasons or sick contacts",
-                "Partial inhaler response and resolution away from home argue against pure intrinsic asthma",
-            ],
-            "follow_up_questions": [
-                "Is there damp, mould, or condensation in the bedroom? Do symptoms ease when you travel?",
-                "Was there recent renovation or water damage in the building?",
-            ],
-            "clinical_reasoning": "Assess the home (moisture, visible mould), consider total IgE/Aspergillus sensitisation, treat the environment (dry, heat, remediate) before stacking asthma therapy.",
+        "provenance_notes": {
+            "medcasereasoning": "real published PMC case reports, MIT",
+            "diagnosisarena": "real de-identified published cases, MIT, EVALUATION ONLY",
+            "augmented_clinical_notes": "PMC notes real; dialogue GPT-3.5; summary GPT-4; MIT",
+            "ddxplus": "fully synthetic, CC-BY-4.0, gated research licence",
+            "medtext": "synthetic GPT-4 Q&A, CC-BY-4.0, auxiliary reference",
+            "medical_medicine_dataset": "compiled drug reference, MIT, auxiliary reference",
+            "synthetic_dr_house": "hand-written, medically UNVERIFIED, project-internal",
         },
-    ]
-    out = []
-    for i, ex in enumerate(raw, start=1):
-        out.append(
-            make_record(
-                id=f"curated_house_{i:02d}",
-                source="curated_dr_house",
-                source_file="src/build_dr_house_dataset.py (curated)",
-                split_policy="train_or_val",
-                example_type="curated_house_scenario",
-                follow_up_questions=list(ex["follow_up_questions"]),
-                **{k: ex[k] for k in ("patient_presentation", "weekly_context_and_meds", "obvious_hypothesis", "hidden_root_cause", "contradictions_and_red_flags", "clinical_reasoning")},
-            )
-        )
-    return out
+    }
 
+    stats_path = out_dir / OUTPUT_FILES["stats"]
+    stats_path.write_text(json.dumps(stats, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
-# --------------------------------------------------------------------------- #
-# Assembly
-# --------------------------------------------------------------------------- #
-def write_jsonl(path: Path, rows: list[dict]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with path.open("w", encoding="utf-8") as f:
-        for r in rows:
-            f.write(json.dumps({k: r[k] for k in FIELDS}, ensure_ascii=False) + "\n")
-
-
-def source_counts(rows: list[dict]) -> Counter:
-    return Counter(r["source"] for r in rows)
-
-
-def main() -> None:
-    print("=" * 72)
-    print("DR. HOUSE DATASET BUILDER (Hackathon 2026 - Telekom SK Kosice)")
-    print("=" * 72)
-
-    evmap = DdxEvidenceMap(DATA_DIR / "ddxplus" / "release_evidences.json")
-
-    print("\n=== 1. READING SOURCES ===")
-    ddx_train, ddx_val = load_ddx(evmap)
-    print(f"- ddxplus                  : train={len(ddx_train)} val={len(ddx_val)} (differential vs PATHOLOGY, evidence codes decoded)")
-
-    mc_train, mc_val = load_medcase()
-    print(f"- medcasereasoning         : train={len(mc_train)} val={len(mc_val)} (first consideration vs final diagnosis)")
-
-    aug_rows, aug_skipped = load_augmented()
-    print(f"- augmented-clinical-notes : train={len(aug_rows)} (skipped {aug_skipped} rows: unparseable summary JSON or no diagnosis field)")
-
-    med_rows = load_medicine()
-    print(f"- medical_medicine_dataset : train={len(med_rows)} (side-effect masking examples)")
-
-    mt_rows = load_medtext()
-    print(f"- MedText                  : train={len(mt_rows)} (medication/lifestyle prompt-completion)")
-
-    arena_rows = load_diagnosisarena()
-    print(f"- diagnosisarena           : val={len(arena_rows)} (EVAL ONLY per dataset README)")
-
-    curated = curated_examples()
-    print(f"- curated_dr_house         : train={len(curated)} (flagship scenarios incl. lead-paint renovation & late-night lifestyle)")
-
-    train_rows = curated + ddx_train + mc_train + aug_rows + med_rows + mt_rows
-    val_rows = ddx_val + mc_val + arena_rows
-    RNG.shuffle(train_rows)
-    RNG.shuffle(val_rows)
-
-    # ---- sample: curated + a deterministic spread across sources ----
-    sample = list(curated)
-    by_source: dict[str, list[dict]] = {}
-    for r in train_rows:
-        by_source.setdefault(r["source"], []).append(r)
-    for source in ("ddxplus", "medcasereasoning", "augmented-clinical-notes", "medical_medicine_dataset", "MedText"):
-        sample.extend(by_source.get(source, [])[:3])
-    sample.extend(val_rows[:2])
-    sample_ids = {r["id"] for r in sample}
-    fill_pool = [r for r in train_rows if r["id"] not in sample_ids]
-    while len(sample) < SAMPLE_SIZE and fill_pool:
-        sample.append(fill_pool.pop(0))
-    sample = sample[:SAMPLE_SIZE]
-    RNG.shuffle(sample)
-
-    write_jsonl(TRAIN_OUT, train_rows)
-    write_jsonl(VAL_OUT, val_rows)
-    write_jsonl(SAMPLE_OUT, [compact(r) for r in sample])
-
-    print("\n=== 2. OUTPUT STATISTICS ===")
-    print(f"train : {len(train_rows):>5} rows -> {TRAIN_OUT.relative_to(ROOT)}  ({TRAIN_OUT.stat().st_size/1e6:.1f} MB)")
-    print(f"        {dict(source_counts(train_rows))}")
-    print(f"val   : {len(val_rows):>5} rows -> {VAL_OUT.relative_to(ROOT)}  ({VAL_OUT.stat().st_size/1e6:.1f} MB)")
-    print(f"        {dict(source_counts(val_rows))}")
-    print(f"sample: {len(sample):>5} rows -> {SAMPLE_OUT.relative_to(ROOT)}  ({SAMPLE_OUT.stat().st_size/1e3:.0f} KB, safe to commit)")
-    print(f"fields: {FIELDS}")
-    print(f"example types (train): {dict(Counter(r['example_type'] for r in train_rows))}")
-    print(f"example types (val)  : {dict(Counter(r['example_type'] for r in val_rows))}")
-
-    print("\n=== 3. TWO FULL EXAMPLE RECORDS ===")
-    pick = [sample[0]]
-    mismatch = next((r for r in sample if r["example_type"] == "differential_mismatch"), None)
-    if mismatch and mismatch["id"] != pick[0]["id"]:
-        pick.append(mismatch)
-    if len(pick) < 2:
-        pick = sample[:2]
-    for i, ex in enumerate(pick[:2], start=1):
-        print(f"\n--- Example {i} ({ex['source']} / {ex['example_type']}) ---")
-        print(json.dumps({k: ex[k] for k in FIELDS}, indent=2, ensure_ascii=False))
-
-    print("\n=== SCHEMA QUIRKS HANDLED ===")
-    print("- ddxplus: stringified list/dict cells; evidence codes need release_evidences.json; split codes on '_@_' (not '@_');")
-    print("  PATHOLOGY is NOT always the top-1 differential (~26% of rows rank lower) - that gap is the House signal;")
-    print("  antecedent evidences are used as lifestyle/history context.")
-    print("- augmented-clinical-notes: 'summary' is a JSON *string* and ~1/3 of rows fail to parse (skipped); values use")
-    print("  'None' placeholder strings; 'treatments' is sometimes a plain dict instead of a list; notes contain typos ('A a sixteen...').")
-    print("- medcasereasoning: same cases stored 3x (csv/pqt/parquet) - only parquet train/val splits are read; diagnostic_reasoning")
-    print("  is a numbered list whose item 1 is the 'first/obvious' consideration; giant unused 'text' column is not loaded.")
-    print("- diagnosisarena: 'Options' is a stringified dict; EVAL ONLY - never mixed into training.")
-    print("- medical_medicine_dataset: uses/side_effects are JSON lists; 1/700 lines is malformed (unescaped quotes in '\"Off\" episodes') and is skipped; 'disclaimer' boilerplate is dropped.")
-    print("- MedText: no labels - the diagnosis is recovered from the first sentence of 'Completion'; only ~6% of rows mention meds/lifestyle.")
+    print("[5/5] summary")
+    for split in ("train", "val", "test", "reference", "sample"):
+        print(f"      {split:10} {written.get(split, 0):6} rows")
+    print(f"      skipped    {stats['skipped']['total']:6}")
+    print(f"      duplicates {stats['duplicates_removed']['total']:6}")
+    print(f"      raw datasets unchanged: {raw_unchanged}")
+    if changed:
+        print(f"      WARNING: changed raw files: {changed}", file=sys.stderr)
+    print(f"      stats -> {stats_path}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
