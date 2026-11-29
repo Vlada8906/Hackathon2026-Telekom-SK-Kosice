@@ -177,7 +177,7 @@ def make_record(
         "patient_presentation": clamp(patient_presentation, 1500),
         "weekly_context_and_meds": clamp(weekly_context_and_meds, 800)
         or "Not explicitly provided in raw record.",
-        "obvious_hypothesis": clamp(obvious_hypothesis, 500) or "Requires differential evaluation",
+        "obvious_hypothesis": clamp(obvious_hypothesis, 500) or clamp(hidden_root_cause, 500) or "See clinical reasoning",
         "hidden_root_cause": clamp(hidden_root_cause, 500) or "See clinical reasoning",
         "contradictions_and_red_flags": [clamp(f, 300) for f in contradictions_and_red_flags[:5]],
         "follow_up_questions": [clamp(f, 220) for f in follow_ups],
@@ -611,7 +611,7 @@ def load_medtext() -> list[dict]:
                 obvious_hypothesis=(
                     "Blame the treated condition: attribute every new complaint to a flare of the primary disease"
                     if has_ctx
-                    else "Requires differential evaluation"
+                    else first_sentence
                 ),
                 hidden_root_cause=first_sentence,
                 contradictions_and_red_flags=(

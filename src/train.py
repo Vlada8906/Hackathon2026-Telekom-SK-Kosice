@@ -21,6 +21,11 @@ TRAIN_FILE = ROOT / "data" / "dr_house_train.jsonl"
 VAL_FILE = ROOT / "data" / "dr_house_val.jsonl"
 MEDICINE_FILE = ROOT / "data" / "medical_medicine_dataset" / "medical_medicine_dataset.jsonl"
 
+# Fallback strings the dataset builder emits when a source record has no real label.
+# They must never reach the user as a diagnosis.
+PLACEHOLDER_DIAGNOSIS = "Requires differential evaluation"
+PLACEHOLDER_ROOT_CAUSE = "See clinical reasoning"
+
 SK_TO_EN_HINTS: dict[str, str] = {
     "alkohol": "alcohol drinks bar",
     "drinkov": "alcohol drinks",
@@ -62,6 +67,9 @@ SK_TO_EN_HINTS: dict[str, str] = {
     "ibuprofén": "ibuprofen nsaid",
     "krvác": "bleeding gums bruise",
     "smoothie": "green smoothies vitamin k",
+    "brucha": "abdominal pain gastrointestinal stomach",
+    "brucho": "abdominal pain gastrointestinal stomach",
+    "brušn": "abdominal gastrointestinal",
 }
 
 
@@ -95,6 +103,16 @@ def format_case_text(row: dict[str, Any]) -> str:
         f"Weekly Context & Meds: {row.get('weekly_context_and_meds', '')} | "
         f"Obvious Hypothesis: {row.get('obvious_hypothesis', '')}"
     )
+
+
+def _is_placeholder(value: str) -> bool:
+    return value.strip().lower() in {
+        PLACEHOLDER_DIAGNOSIS.lower(),
+        PLACEHOLDER_ROOT_CAUSE.lower(),
+        "blame the treated condition: attribute every new complaint to a flare of the primary disease",
+        "unknown",
+        "unspecified clinical syndrome",
+    }
 
 
 def _parse_list(val: Any) -> list[str]:
@@ -210,7 +228,12 @@ def train_and_evaluate() -> tuple[Pipeline, Pipeline, Pipeline]:
 
     X_train = [format_case_text(r) for r in train_rows]
     y_train_cause = [r.get("hidden_root_cause", "Unknown").strip() for r in train_rows]
-    y_train_diag = [r.get("obvious_hypothesis", "Unspecified clinical syndrome").strip() for r in train_rows]
+    y_train_diag = [
+        r.get("hidden_root_cause", "Unspecified clinical syndrome").strip()
+        if _is_placeholder(r.get("obvious_hypothesis", ""))
+        else r.get("obvious_hypothesis", "Unspecified clinical syndrome").strip()
+        for r in train_rows
+    ]
     y_train_meds = [r.get("clinical_reasoning", "See clinical reasoning").strip() for r in train_rows]
 
     X_val = [format_case_text(r) for r in val_rows]
@@ -278,7 +301,12 @@ class DrHouseConversationEngine:
 
         if best_hit and best_hit["similarity_score"] >= 0.08:
             out["Hlavna pricina problemu identifikovaneho AI"] = best_hit["hidden_root_cause"]
-            out["Diagnoza"] = best_hit["obvious_hypothesis"]
+            # A retrieved row with a placeholder hypothesis still carries the real
+            # answer in hidden_root_cause - never surface the placeholder to the user.
+            if _is_placeholder(best_hit.get("obvious_hypothesis", "")):
+                out["Diagnoza"] = best_hit["hidden_root_cause"]
+            else:
+                out["Diagnoza"] = best_hit["obvious_hypothesis"]
         else:
             out["Hlavna pricina problemu identifikovaneho AI"] = self.root_cause_clf.predict([expanded])[0]
             out["Diagnoza"] = self.diagnosis_clf.predict([expanded])[0]
